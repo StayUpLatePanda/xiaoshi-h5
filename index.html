@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>校史里的强国印记 · 南京科技职业学院校史 H5</title>
+<meta name="theme-color" content="#241512">
+<meta name="description" content="以侯德榜为主线的南京科技职业学院校史 H5：序厅寻根、寒门立志、归国破壁、酸碱并进、九秩弦歌、追求卓越。">
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href="assets/img/cover.jpg" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/sandbox.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <button id="musicBtn" type="button" aria-label="背景音乐开关" aria-pressed="false"><span class="note">♪</span><span class="bars"><i></i><i></i><i></i></span></button>
+  <div id="musicTip">轻触开启配乐</div>
+  <audio id="bgm" loop preload="none" src="assets/bgm.mp3"></audio>
+
+  <!-- 1 封面 -->
+  <section class="page active" id="p1">
+    <img class="bg" src="assets/img/cover.jpg" alt="校史馆题词墙" fetchpriority="high">
+    <div class="cover-shade"></div>
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <div class="cover-frame"><i class="cf-tl"></i><i class="cf-tr"></i><i class="cf-bl"></i><i class="cf-br"></i></div>
+    <div class="cover-head">
+      <div class="c-kicker"><i></i>南京科技职业学院 · 校史馆<i></i></div>
+      <h1 class="c-title"><span>校史里的</span><span>强国印记</span></h1>
+      <div class="c-meta">
+        <div class="c-years">1934 — 2026</div>
+        <div class="c-sub">侯德榜与一所厂办校的九十二年</div>
+      </div>
+    </div>
+    <img class="el" id="btnStart" src="assets/ui/btn_start.webp" alt="开启校史之旅" onclick="go(2)">
+  </section>
+
+  <!-- 2 目录 -->
+  <section class="page" id="p2">
+    <img class="bg" data-src="assets/img/menu.jpg" alt="" decoding="async">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <header class="tbar">
+      <div class="tbar-title">校史脉络</div>
+      <div class="tbar-sub">校史里的强国印记 · 六站走过九十二年</div>
+    </header>
+    <img class="el node" data-src="assets/ui/node_1.webp" style="left:125px;top:238px;width:500px" onclick="go(3)" alt="序厅寻根" decoding="async">
+    <img class="el node" data-src="assets/ui/node_2.webp" style="left:125px;top:388px;width:500px" onclick="go(4)" alt="寒门立志" decoding="async">
+    <img class="el node" data-src="assets/ui/node_3.webp" style="left:125px;top:538px;width:500px" onclick="go(5)" alt="归国破壁" decoding="async">
+    <img class="el node" data-src="assets/ui/node_4.webp" style="left:125px;top:688px;width:500px" onclick="go(6)" alt="酸碱并进" decoding="async">
+    <img class="el node" data-src="assets/ui/node_5.webp" style="left:125px;top:838px;width:500px" onclick="go(7)" alt="九秩弦歌" decoding="async">
+    <img class="el node" data-src="assets/ui/node_6.webp" style="left:125px;top:988px;width:500px" onclick="go(8)" alt="追求卓越" decoding="async">
+    <div class="hintbar" style="top:1128px"><span class="hint">轻触站点进入 · 上下滑动切换</span></div>
+    <button id="btnAtlas" type="button" onclick="openAtlas()">进入 3D 校史沙盘 ▸</button>
+    <img class="el" data-src="assets/ui/btn_top.webp" style="left:268px;top:1248px;width:214px;height:70px" onclick="go(1)" alt="回到封面" decoding="async">
+  </section>
+
+  <!-- 3 序厅寻根 -->
+  <section class="page node-page" id="p3">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <header class="tbar">
+      <div class="back" onclick="go(2)"><i>‹</i>返回</div>
+      <div class="tbar-title">序厅寻根</div>
+      <div class="tbar-sub">1934 年 · 一所厂办校的起点</div>
+    </header>
+    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:-1.5deg">
+      <div class="ph">
+        <div class="slides" id="slidesP3" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="car" id="carP3" style="left:50px;top:156px;width:650px;height:560px">
+      <div class="car-badge"></div>
+      <button class="car-arrow car-prev" type="button" aria-label="上一组">‹</button>
+      <button class="car-arrow car-next" type="button" aria-label="下一组">›</button>
+      <div class="car-cap"></div>
+      <div class="car-idx"></div>
+      <div class="car-dots" role="tablist" aria-label="切换图片组"></div>
+    </div>
+    <div class="tl" id="tlP3"></div>
+    <div class="tl-hint" id="hintP3"><span>点按年份 · 查看节点说明</span></div>
+    <img class="el btn" data-src="assets/ui/btn_expand.webp" style="left:201px;top:908px;width:348px" onclick="openPop('p3')" alt="展开史实">
+    <img class="el btn" data-src="assets/ui/btn_route.webp" style="left:201px;top:1004px;width:348px" onclick="showRoute('p3')" alt="查看路线">
+    <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:245px;top:1188px;width:260px" onclick="go(4)" alt="下一节点">
+    <div class="hintbar" id="navP3" style="top:1288px"><span class="hint">上下滑动切换节点</span></div>
+  </section>
+
+  <!-- 4 寒门立志 -->
+  <section class="page node-page" id="p4">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <header class="tbar">
+      <div class="back" onclick="go(2)"><i>‹</i>返回</div>
+      <div class="tbar-title">寒门立志</div>
+      <div class="tbar-sub">1890—1913 年 · 从农家学子到清华满分</div>
+    </header>
+    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:1.8deg">
+      <div class="ph">
+        <div class="slides" id="slidesP4" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="car" id="carP4" style="left:50px;top:156px;width:650px;height:560px">
+      <div class="car-badge"></div>
+      <button class="car-arrow car-prev" type="button" aria-label="上一组">‹</button>
+      <button class="car-arrow car-next" type="button" aria-label="下一组">›</button>
+      <div class="car-cap"></div>
+      <div class="car-idx"></div>
+      <div class="car-dots" role="tablist" aria-label="切换图片组"></div>
+    </div>
+    <div id="lampNote" onclick="toggleLamp()">
+      <b>挂车攻读</b>
+      <p>少年侯德榜以绳挂车、边走边读，勤学不辍。</p>
+      <small>—— 第一篇章 · 寒门立志 · 耕读少年</small>
+    </div>
+    <div class="grab" id="lampHit" role="button" aria-label="轻触油灯查看挂车攻读注记" onclick="toggleLamp()">
+      <img class="el-static" id="glow" data-src="assets/ui/deco_lampglow.webp" alt="" decoding="async">
+      <img class="el-static" id="lamp" data-src="assets/ui/deco_lamp.webp" alt="油灯" decoding="async">
+    </div>
+    <div class="tl" id="tlP4"></div>
+    <div class="tl-hint" id="hintP4"><span>点按年份 · 查看节点说明</span></div>
+    <img class="el btn" data-src="assets/ui/btn_expand.webp" style="left:201px;top:908px;width:348px" onclick="openPop('p4')" alt="展开史实">
+    <img class="el btn" data-src="assets/ui/btn_route.webp" style="left:201px;top:1004px;width:348px" onclick="showRoute('p4')" alt="查看路线">
+    <div id="lampTip">轻触油灯 · 查看挂车攻读注记</div>
+    <img class="el btn" data-src="assets/ui/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(3)" alt="上一节点">
+    <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(5)" alt="下一节点">
+    <div class="hintbar" id="navP4" style="top:1288px"><span class="hint">上下滑动切换节点</span></div>
+  </section>
+
+  <!-- 5 归国破壁 -->
+  <section class="page node-page" id="p5">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <header class="tbar">
+      <div class="back" onclick="go(2)"><i>‹</i>返回</div>
+      <div class="tbar-title">归国破壁</div>
+      <div class="tbar-sub">1913—1941 年 · 打破洋碱垄断</div>
+    </header>
+    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:1.5deg">
+      <div class="ph">
+        <div class="slides" id="slidesP5" aria-hidden="true"></div>
+        <i class="hl hl-medal" id="hlMedal"></i>
+        <i class="hl hl-tm" id="hlTm"></i>
+      </div>
+    </div>
+    <div class="car" id="carP5" style="left:50px;top:156px;width:650px;height:560px">
+      <div class="car-badge"></div>
+      <button class="car-arrow car-prev" type="button" aria-label="上一组">‹</button>
+      <button class="car-arrow car-next" type="button" aria-label="下一组">›</button>
+      <div class="car-cap"></div>
+      <div class="car-idx"></div>
+      <div class="car-dots" role="tablist" aria-label="切换图片组"></div>
+    </div>
+    <div class="tl" id="tlP5"></div>
+    <div class="tl-hint" id="hintP5"><span>点按年份 · 对应展品亮起</span></div>
+    <img class="el btn" data-src="assets/ui/btn_expand.webp" style="left:201px;top:908px;width:348px" onclick="openPop('p5')" alt="展开史实">
+    <img class="el btn" data-src="assets/ui/btn_route.webp" style="left:201px;top:1004px;width:348px" onclick="showRoute('p5')" alt="查看路线">
+    <img class="el btn" data-src="assets/ui/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(4)" alt="上一节点">
+    <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(6)" alt="下一节点">
+    <div class="hintbar" id="navP5" style="top:1288px"><span class="hint">上下滑动切换节点</span></div>
+  </section>
+
+  <!-- 6 酸碱并进 -->
+  <section class="page node-page" id="p6">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <header class="tbar">
+      <div class="back" onclick="go(2)"><i>‹</i>返回</div>
+      <div class="tbar-title">酸碱并进</div>
+      <div class="tbar-sub">1934 年 · 远东第一大厂的工业筑基</div>
+    </header>
+    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:-1.5deg">
+      <div class="ph">
+        <div class="slides" id="slidesP6" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="car" id="carP6" style="left:50px;top:156px;width:650px;height:560px">
+      <div class="car-badge"></div>
+      <button class="car-arrow car-prev" type="button" aria-label="上一个产品">‹</button>
+      <button class="car-arrow car-next" type="button" aria-label="下一个产品">›</button>
+      <div class="car-cap"></div>
+      <div class="car-idx"></div>
+      <div class="car-dots" role="tablist" aria-label="切换产品图片"></div>
+    </div>
+    <div id="prodP6">
+      <div class="prod-tabs" id="prodTabs"></div>
+      <div class="prod-desc" id="prodDesc"></div>
+    </div>
+    <img class="el btn" data-src="assets/ui/btn_expand.webp" style="left:201px;top:900px;width:348px" onclick="openPop('p6')" alt="展开史实">
+    <img class="el btn" data-src="assets/ui/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(5)" alt="上一节点">
+    <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(7)" alt="下一节点">
+    <div class="hintbar" id="navP6" style="top:1288px"><span class="hint">上下滑动切换节点</span></div>
+  </section>
+
+  <!-- 7 九秩弦歌 -->
+  <section class="page node-page" id="p7">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <header class="tbar">
+      <div class="back" onclick="go(2)"><i>‹</i>返回</div>
+      <div class="tbar-title">九秩弦歌</div>
+      <div class="tbar-sub">1934—2024 年 · 校名沿革九十载</div>
+    </header>
+    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:1.4deg">
+      <div class="ph">
+        <div class="slides" id="slidesP7" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="car locked" id="carP7" style="left:50px;top:156px;width:650px;height:560px">
+      <div class="car-badge"></div>
+      <button class="car-arrow car-prev" type="button" aria-label="上一组">‹</button>
+      <button class="car-arrow car-next" type="button" aria-label="下一组">›</button>
+      <div class="car-cap"></div>
+      <div class="car-idx"></div>
+      <div class="car-dots" role="tablist" aria-label="切换图片组"></div>
+    </div>
+    <canvas id="dustP7" class="grab" aria-label="拖动擦去岁月尘埃"></canvas>
+    <div class="tl locked" id="tlP7"></div>
+    <div class="tl-hint" id="hintP7"><span>拖动擦去岁月尘埃</span></div>
+    <img class="el btn" data-src="assets/ui/btn_expand.webp" style="left:201px;top:908px;width:348px" onclick="openPop('p7')" alt="展开史实">
+    <img class="el btn" data-src="assets/ui/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(6)" alt="上一节点">
+    <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(8)" alt="下一节点">
+    <div class="hintbar" id="navP7" style="top:1288px"><span class="hint">擦净尘埃后 · 上下滑动切换</span></div>
+  </section>
+
+  <!-- 8 追求卓越 -->
+  <section class="page node-page" id="p8">
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <header class="tbar">
+      <div class="back" onclick="go(2)"><i>‹</i>返回</div>
+      <div class="tbar-title">追求卓越</div>
+      <div class="tbar-sub">2024 年 · 赓续化工血脉</div>
+    </header>
+    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:-1.5deg">
+      <div class="ph">
+        <div class="slides" id="slidesP8" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="car" id="carP8" style="left:50px;top:156px;width:650px;height:560px">
+      <div class="car-badge"></div>
+      <button class="car-arrow car-prev" type="button" aria-label="上一张">‹</button>
+      <button class="car-arrow car-next" type="button" aria-label="下一张">›</button>
+      <div class="car-cap"></div>
+      <div class="car-idx"></div>
+      <div class="car-dots" role="tablist" aria-label="切换图片"></div>
+    </div>
+    <div class="tl no-label locked" id="tlP8"></div>
+    <div class="tl-hint" id="hintP8"><span>轻触印章 · 点亮六年成绩</span></div>
+    <img class="el btn" data-src="assets/ui/btn_summary.webp" style="left:201px;top:896px;width:348px" onclick="openPop('p8')" alt="展开总结">
+    <button type="button" id="seal" aria-label="轻触盖上强国印记印章">
+      <img data-src="assets/ui/deco_seal.png" alt="强国印记" decoding="async" draggable="false">
+      <span class="sealTxt" id="sealTxt">轻触盖印</span>
+    </button>
+    <img class="el btn" data-src="assets/ui/btn_prev.webp" style="left:55px;top:1196px;width:260px" onclick="go(7)" alt="上一节点">
+    <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:435px;top:1196px;width:260px" onclick="go(9)" alt="进入尾声">
+    <div class="hintbar" id="navP8" style="top:1290px"><span class="hint">上下滑动切换 · 上滑进入尾声</span></div>
+  </section>
+
+  <!-- 9 尾声 -->
+  <section class="page" id="p9">
+    <div class="endbg"></div>
+    <div class="fx"><i class="f1"></i><i class="f2"></i></div>
+    <div class="endwrap">
+      <div class="endKicker">尾 声</div>
+      <div class="endTitle">强国印记　薪火相传</div>
+      <div class="endSub">从侯德榜到南京科院 · 九十二载回响</div>
+      <div class="endRule"></div>
+      <p class="endDesc">从 1934 年永利铔厂的厂办校，到今天南京科技职业学院，九十二年间学校与民族化学工业同生共长。侯德榜“实业救国、科学报国”的强国印记，已深深烙印在这所学校的基因里。</p>
+      <div class="endStats">
+        <button class="endStat" type="button" data-target="7" data-final="九十二年"><b data-count="92" data-suffix=" 年">九十二年</b><span>办学历程</span></button>
+        <button class="endStat" type="button" data-target="3" data-final="1934"><b data-count="1934">1934</b><span>肇始之年</span></button>
+        <button class="endStat" type="button" data-target="7" data-final="18 个"><b data-count="18" data-suffix=" 个">18 个</b><span>沿革节点</span></button>
+        <button class="endStat" type="button" data-target="8" data-final="连续 6 年"><b data-count="6" data-prefix="连续 " data-suffix=" 年">连续 6 年</b><span>综合考核第一等次</span></button>
+      </div>
+      <div class="tl end-tl locked" id="tlP9"></div>
+      <div class="endQuote">“我的一切发明都是属于祖国的。”</div>
+      <div class="endBy">—— 侯德榜</div>
+      <p class="endCredo">赓续化工血脉，传承科学家精神，<br>走好我们这一代人的奋进之路。</p>
+      <img class="el endStart" data-src="assets/ui/btn_start.webp" onclick="go(1)" alt="开启校史之旅" decoding="async">
+      <button class="endBtn" type="button" onclick="go(2)">返回目录</button>
+      <div class="endHint">上下滑动可回看，轻触按钮重新出发</div>
+    </div>
+  </section>
+
+  <!-- 3D 校史时空沙盘 -->
+  <div id="atlas" aria-hidden="true">
+    <div class="sb-root">
+      <div class="sb-bg"></div>
+      <canvas id="sbCanvas"></canvas>
+      <div id="sbLabels"></div>
+      <div class="sb-vignette"></div>
+      <div class="sb-grain"></div>
+
+      <!-- 顶栏 -->
+      <header class="sb-top">
+        <div class="sb-brand">
+          <b class="sb-seal">★</b>
+          <div class="sb-bt">
+            <h1>校史 · 强国印记</h1>
+            <p>1890 — 2026 · 侯德榜与一所厂办校的九十二年</p>
+          </div>
+        </div>
+        <div class="sb-topbtns">
+          <button id="sbChronBtn" type="button">☰ 大事记</button>
+          <button id="sbCfgBtn" type="button">⚙ 设置</button>
+          <button id="atlasClose" type="button" aria-label="关闭沙盘">×</button>
+        </div>
+      </header>
+
+      <!-- HUD -->
+      <div class="sb-hud">
+        <div class="sb-hud-date"><b id="sbHudDate">1890年6月</b><span id="sbHudStep">第 1 / 37 幕</span></div>
+        <div class="sb-hud-chips">
+          <span class="sb-pill sb-pill-route" id="sbHudRoute">求学之路</span>
+          <span class="sb-pill" id="sbHudPlace">福建 · 福州</span>
+        </div>
+        <div class="sb-hud-routes" id="sbHudRoutes"></div>
+      </div>
+
+      <!-- 事件卡 -->
+      <div class="sb-card" id="sbCard">
+        <div class="sb-card-top">
+          <span class="sb-tag" id="sbCardType">求学</span>
+          <span class="sb-tag sb-tag-route" id="sbCardRoute">求学之路</span>
+          <button class="sb-mini" id="sbCardNext" type="button">下一事件 →</button>
+          <button class="sb-x" id="sbCardClose" type="button" aria-label="收起事件卡">×</button>
+        </div>
+        <div class="sb-card-title" id="sbCardTitle">侯德榜出生于福州</div>
+        <div class="sb-card-meta"><span id="sbCardDate">1890年6月</span><i class="sb-pin"></i><span id="sbCardPlace">福建 · 福州</span></div>
+        <div class="sb-card-sum" id="sbCardSum"></div>
+        <div class="sb-card-res" id="sbCardRes"><b>史实 / 意义</b><p id="sbCardResTxt"></p></div>
+        <div class="sb-card-sig" id="sbCardSig"></div>
+      </div>
+
+      <!-- 底部播放条 -->
+      <footer class="sb-dock">
+        <button class="sb-play" id="sbPlay" type="button" aria-label="播放或暂停">▶</button>
+        <button class="sb-step" id="sbPrev" type="button" aria-label="上一事件">◀</button>
+        <div class="sb-tl">
+          <div class="sb-track" id="sbTrack">
+            <div class="sb-fill" id="sbFill"></div>
+            <div class="sb-ticks" id="sbTicks"></div>
+            <div class="sb-thumb" id="sbThumb"></div>
+          </div>
+          <div class="sb-tllabels"><span>1890 福州</span><span>1934 卸甲甸</span><span>1958 专科</span><span>2001 高职</span><span>2024 九秩</span></div>
+        </div>
+        <button class="sb-step" id="sbNext" type="button" aria-label="下一事件">▶</button>
+        <div class="sb-speed">
+          <span>年速</span>
+          <input id="sbSpeed" type="range" min="0.5" max="8" step="0.5" value="2.5" aria-label="播放速度">
+          <b id="sbSpeedVal">2.5</b>
+        </div>
+      </footer>
+
+      <!-- 遮罩 -->
+      <div class="sb-mask" id="sbMask"></div>
+
+      <!-- 大事记抽屉 -->
+      <aside class="sb-drawer sb-drawer-l" id="sbChron" aria-label="大事记">
+        <div class="sb-drawer-head">
+          <h2>大事记</h2>
+          <button class="sb-x dark" id="sbChronClose" type="button" aria-label="关闭大事记">×</button>
+        </div>
+        <div class="sb-filters" id="sbFilters"></div>
+        <ul class="sb-list" id="sbList"></ul>
+        <div class="sb-chartbox">
+          <div class="sb-chart-title">办学历程 · 发展台阶（示意）</div>
+          <canvas id="sbChart" width="500" height="150"></canvas>
+          <div class="sb-chart-note">1934 厂办校 → 1958 专科 → 2001 高职 → 2024 九秩</div>
+        </div>
+      </aside>
+
+      <!-- 设置抽屉 -->
+      <aside class="sb-drawer sb-drawer-r" id="sbCfg" aria-label="设置">
+        <div class="sb-drawer-head">
+          <h2>沙盘设置</h2>
+          <button class="sb-x dark" id="sbCfgClose" type="button" aria-label="关闭设置">×</button>
+        </div>
+        <div class="sb-cfg-body">
+          <section class="sb-sec">
+            <h4>视角</h4>
+            <label class="sb-row sb-swrow"><span>镜头跟随事件</span><input type="checkbox" data-opt="follow" checked><i class="sb-sw"></i></label>
+            <div class="sb-row sb-btnrow">
+              <button class="sb-obtn" id="sbViewGlobal" type="button">全局</button>
+              <button class="sb-obtn" id="sbViewTop" type="button">俯瞰</button>
+              <button class="sb-obtn" id="sbViewReset" type="button">重置</button>
+            </div>
+            <p class="sb-tip">单指拖动旋转 · 双指捏合缩放 · 双击复位</p>
+          </section>
+          <section class="sb-sec">
+            <h4>图层</h4>
+            <label class="sb-row sb-swrow"><span><i class="sb-dot" style="--c:#F5C542"></i>求学之路</span><input type="checkbox" data-layer="study" checked><i class="sb-sw"></i></label>
+            <label class="sb-row sb-swrow"><span><i class="sb-dot" style="--c:#E8402F"></i>创业之路</span><input type="checkbox" data-layer="create" checked><i class="sb-sw"></i></label>
+            <label class="sb-row sb-swrow"><span><i class="sb-dot" style="--c:#FF9A4D"></i>西迁之路</span><input type="checkbox" data-layer="west" checked><i class="sb-sw"></i></label>
+            <label class="sb-row sb-swrow"><span><i class="sb-dot" style="--c:#6C9ED6"></i>薪火沿革</span><input type="checkbox" data-layer="school" checked><i class="sb-sw"></i></label>
+            <label class="sb-row sb-swrow"><span><i class="sb-dot" style="--c:#D8C698"></i>地名标注</span><input type="checkbox" data-layer="names" checked><i class="sb-sw"></i></label>
+            <label class="sb-row sb-swrow"><span><i class="sb-dot" style="--c:#6CB8E8"></i>江河</span><input type="checkbox" data-layer="rivers" checked><i class="sb-sw"></i></label>
+            <label class="sb-row sb-swrow"><span><i class="sb-dot" style="--c:#8A7A5A"></i>省界</span><input type="checkbox" data-layer="borders" checked><i class="sb-sw"></i></label>
+            <label class="sb-row sb-swrow"><span><i class="sb-dot" style="--c:#E8402F"></i>全程轨迹预览</span><input type="checkbox" data-layer="preview"><i class="sb-sw"></i></label>
+          </section>
+          <section class="sb-sec">
+            <h4>效果</h4>
+            <label class="sb-row sb-swrow"><span>事件自动暂停</span><input type="checkbox" data-opt="autoPause" checked><i class="sb-sw"></i></label>
+            <label class="sb-row sb-swrow"><span>辉光特效</span><input type="checkbox" data-opt="glow" checked><i class="sb-sw"></i></label>
+            <div class="sb-row sb-slrow"><span>辉光强度</span><input type="range" data-opt="glowStrength" min="0.2" max="1.5" step="0.05" value="0.85"></div>
+            <div class="sb-row sb-slrow"><span>粒子密度</span><input type="range" data-opt="particle" min="0" max="1" step="0.05" value="0.6"></div>
+            <div class="sb-row sb-slrow"><span>地形起伏</span><input type="range" data-opt="terrain" min="0.4" max="1.3" step="0.05" value="1"></div>
+            <div class="sb-row sb-slrow"><span>画面亮度</span><input type="range" data-opt="brightness" min="0.6" max="1.45" step="0.05" value="1"></div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- 开场浮层 -->
+      <div class="sb-intro" id="sbIntro">
+        <div class="sb-intro-in">
+          <div class="sb-intro-seal">★</div>
+          <h1>校史时空沙盘</h1>
+          <div class="sb-intro-sub">从福州到南京 · 四路足迹走过一百三十六年</div>
+          <div class="sb-intro-rule"></div>
+          <p class="sb-intro-lead">以侯德榜追求科学、实业报国的一生为经，以一所厂办校九十二年的办学历程为纬，<br>在中国地形沙盘上重走「求学 · 创业 · 西迁 · 薪火」四路征程。</p>
+          <div class="sb-intro-stats">
+            <div><b>1890</b><span>侯德榜出生于福州</span></div>
+            <div><b>1934</b><span>卸甲甸厂办校发端</span></div>
+            <div><b>4 路</b><span>求学 · 创业 · 西迁 · 薪火</span></div>
+            <div><b>37 幕</b><span>校史关键瞬间</span></div>
+          </div>
+          <div class="sb-intro-btns">
+            <button class="sb-btn-primary" id="sbStart" type="button">开始巡礼</button>
+            <button class="sb-btn-ghost" id="sbSilent" type="button">静默浏览</button>
+          </div>
+          <p class="sb-intro-note">开始巡礼：每到一处史实自动停驻讲解 · 静默浏览：连续推进时间轴</p>
+        </div>
+      </div>
+
+      <div class="sb-fallback" id="sbFallback">当前浏览器不支持 WebGL，无法显示 3D 沙盘。</div>
+    </div>
+  </div>
+
+  <!-- 史实弹窗 -->
+  <div id="modal">
+    <div id="card">
+      <div id="cardHead"></div>
+      <div id="cardRule"></div>
+      <div id="cardBody">
+        <div id="kicker">校 史 档 案</div>
+        <div id="cardTxt"></div>
+        <div id="note">资料依据：校史馆展陈</div>
+        <div id="cardHint">下滑或点击空白处关闭</div>
+      </div>
+      <div id="cardIn"></div>
+      <img id="closeBtn" src="assets/ui/btn_close.webp" alt="关闭">
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/school-data.js"></script>
+<script src="assets/js/route-detail.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/js/china-geo.js"></script>
+<script src="assets/js/sandbox3d.js"></script>
+</body>
+</html>
