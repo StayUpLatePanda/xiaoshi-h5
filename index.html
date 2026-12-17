@@ -11,7 +11,7 @@
 <link rel="icon" href="data:,">
 <link rel="preload" as="image" href="assets/img/cover.jpg" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/main.css?v=20261217a">
-<link rel="stylesheet" href="assets/css/sandbox.css?v=20261217a">
+<link rel="stylesheet" href="assets/css/sandbox.css?v=20261217c">
 </head>
 <body>
 <div id="stage">
@@ -111,15 +111,15 @@
       <p>少年侯德榜以绳挂车、边走边读，勤学不辍。</p>
       <small>—— 第一篇章 · 寒门立志 · 耕读少年</small>
     </div>
-    <div class="grab" id="lampHit" role="button" aria-label="轻触油灯查看挂车攻读注记" onclick="toggleLamp()">
+    <div class="grab" id="lampHit" role="button" aria-label="轻触酒精灯查看挂车攻读注记" onclick="toggleLamp()">
       <img class="el-static" id="glow" data-src="assets/ui/deco_lampglow.webp" alt="" decoding="async">
-      <img class="el-static" id="lamp" data-src="assets/ui/deco_lamp.webp" alt="油灯" decoding="async">
+      <img class="el-static" id="lamp" data-src="assets/ui/deco_lamp.webp" alt="酒精灯" decoding="async">
     </div>
     <div class="tl" id="tlP4"></div>
     <div class="tl-hint" id="hintP4"><span>点按年份 · 查看节点说明</span></div>
     <img class="el btn" data-src="assets/ui/btn_expand.webp" style="left:201px;top:908px;width:348px" onclick="openPop('p4')" alt="展开史实">
     <img class="el btn" data-src="assets/ui/btn_route.webp" style="left:201px;top:1004px;width:348px" onclick="showRoute('p4')" alt="查看路线">
-    <div id="lampTip">轻触油灯 · 查看挂车攻读注记</div>
+    <div id="lampTip">轻触酒精灯 · 查看挂车攻读注记</div>
     <img class="el btn" data-src="assets/ui/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(3)" alt="上一节点">
     <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(5)" alt="下一节点">
     <div class="hintbar" id="navP4" style="top:1288px"><span class="hint">上下滑动切换节点</span></div>
@@ -423,7 +423,7 @@
             <button class="sb-btn-primary" id="sbStart" type="button">开始巡礼</button>
             <button class="sb-btn-ghost" id="sbSilent" type="button">静默浏览</button>
           </div>
-          <p class="sb-intro-note">开始巡礼：每到一处史实自动停驻讲解 · 静默浏览：连续推进时间轴</p>
+          <p class="sb-intro-note">开始巡礼：每到一处史实自动停驻讲解 · 静默浏览：每约 3 秒自动推进一幕</p>
         </div>
       </div>
 
@@ -453,6 +453,6 @@
 <script src="assets/js/app.js?v=20261217b"></script>
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/js/china-geo.js"></script>
-<script src="assets/js/sandbox3d.js"></script>
+<script src="assets/js/sandbox3d.js?v=20261217c"></script>
 </body>
 </html>

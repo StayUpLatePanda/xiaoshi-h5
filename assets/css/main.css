@@ -197,7 +197,7 @@ img{-webkit-user-drag:none}
   color:rgba(248,236,210,.78);text-shadow:0 1px 4px rgba(0,0,0,.5)}
 .tl-hint span{display:inline-block;padding:0 14px}
 
-/* ===== 油灯注记（P4） ===== */
+/* ===== 酒精灯注记（P4） ===== */
 #lampHit{position:absolute;left:558px;top:958px;width:170px;height:206px;z-index:5;cursor:pointer}
 #lampHit #glow{left:-96px;top:-114px;width:330px;height:330px;opacity:.62;animation:flicker 2.8s ease-in-out infinite}
 #lampHit #lamp{left:14px;top:14px;width:140px;height:188px;animation:lampSway 4.6s ease-in-out infinite;transform-origin:50% 100%}

@@ -460,7 +460,7 @@
     if (window.CAR) CAR.p6.go(i, { user: !!byUser });
   }
 
-  /* ---------- P4 油灯注记 ---------- */
+  /* ---------- P4 酒精灯注记 ---------- */
   function toggleLamp(){
     var p = $('p4');
     p.classList.toggle('note-on');

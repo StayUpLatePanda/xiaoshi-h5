@@ -176,11 +176,19 @@
     return y + '年' + m + '月';
   }
   function routeProgress(rid){
-    var R = ROUTES[rid];
-    if (state.cur < R.first) return 0;
-    if (state.cur >= R.last) return 1;
-    var a = EVENTS[R.first].y, b = EVENTS[R.last].y;
-    return clamp((state.t - a) / (b - a), 0, 1);
+    var list = ROUTE_EVS[rid];
+    if (!list || !list.length || state.cur < list[0]) return 0;
+    var y0 = EVENTS[list[0]].y, y1 = EVENTS[list[list.length - 1]].y;
+    if (state.t <= y0) return EVENT_FRAC[list[0]] || 0;
+    if (state.t >= y1) return EVENT_FRAC[list[list.length - 1]] || 0;
+    for (var i = 0; i < list.length - 1; i++){
+      var a = EVENTS[list[i]], b = EVENTS[list[i + 1]];
+      if (state.t <= b.y){
+        var k = clamp((state.t - a.y) / (b.y - a.y || 1), 0, 1);
+        return lerp(EVENT_FRAC[list[i]], EVENT_FRAC[list[i + 1]], k);
+      }
+    }
+    return 1;
   }
   function updateHUD(){
     var ev = EVENTS[state.cur];
@@ -271,6 +279,7 @@
   }
   function jumpTo(idx, pause){
     idx = clamp(idx, 0, EVENTS.length - 1);
+    state.silentT = 0;
     state.t = EVENTS[idx].y;
     state.cur = idx;
     updateHUD(); updateCard(EVENTS[idx]); updateListSel(); drawChart(); renderTimeline();
@@ -295,7 +304,7 @@
     b.classList.toggle('attn', !state.playing && state.started && state.cur < EVENTS.length - 1);
     if (state.playing){
       /* 若已在终点，回到开头重播 */
-      if (state.t >= T1 - 0.001){ state.t = T0; state.cur = 0; updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); fxEvent(0); flyToEvent(EVENTS[0]); showCard(true); }
+      if (state.t >= T1 - 0.001){ state.t = T0; state.cur = 0; state.silentT = 0; updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); fxEvent(0); flyToEvent(EVENTS[0]); showCard(true); }
       state.started = true;
     }
   }
@@ -627,12 +636,14 @@
 
   /* ---------------- 路线 ---------------- */
   var ROUTE_PTS = {
-    study: [[119.30,26.08],[119.34,26.05],[118.6,29.2],[117.0,34.6],[116.40,39.90],[118.8,36.0],[121.47,31.23],[123.2,33.2],[124.0,36.2],[121.4,38.6],[117.68,39.00]],
+    study: [[119.30,26.08],[119.34,26.05],[118.6,29.2],[117.0,34.6],[116.40,39.90],[118.8,36.0],[121.47,31.23],[123.2,33.2],[124.0,36.2],[121.4,38.6],[117.68,39.00],[116.42,39.92]],
     create: [[117.66,39.00],[117.5,36.4],[118.3,33.9],[118.76,32.21]],
     west: [[118.76,32.21],[116.5,31.1],[114.30,30.58],[112.0,30.4],[109.4,30.5],[106.55,29.56],[104.9,29.5],[103.77,29.42]],
     school: [[118.72,32.24],[118.80,32.26],[118.86,32.22],[118.84,32.18],[118.78,32.19],[118.72,32.20],[118.76,32.23]]
   };
   var ROUTE_N = { study:220, create:120, west:200, school:90 };
+  /* 每一幕事件在所属路线折线上的进度（0—1），使路线光带与事件地点严格同步 */
+  var ROUTE_EVS = {}, EVENT_FRAC = {};
 
   function buildRoutes(){
     routeGroup = new THREE.Group();
@@ -677,6 +688,28 @@
       head.scale.set(8, 8, 1); head.visible = false;
       scene.add(head);
       routeObjs[id] = { core:core, preview:prev, glow:glowPts, head:head, n:sp.length, base:baseArr };
+    }
+  }
+  function buildRouteSync(){
+    ROUTE_EVS = {}; EVENT_FRAC = {};
+    for (var k = 0; k < ROUTE_ORDER.length; k++){
+      var id = ROUTE_ORDER[k], ro = routeObjs[id];
+      if (!ro) continue;
+      var n = ro.n, base = ro.base, list = [];
+      for (var i = 0; i < EVENTS.length; i++) if (EVENTS[i].r === id) list.push(i);
+      ROUTE_EVS[id] = list;
+      var minJ = 0;
+      for (var m = 0; m < list.length; m++){
+        var ev = EVENTS[list[m]], ex = px(ev.lon), ez = pz(ev.lat);
+        var best = minJ, bd = Infinity;
+        for (var j = minJ; j < n; j++){
+          var dx = base[j * 3] - ex, dz = base[j * 3 + 2] - ez, d = dx * dx + dz * dz;
+          if (d < bd){ bd = d; best = j; }
+        }
+        minJ = best;
+        EVENT_FRAC[list[m]] = n > 1 ? best / (n - 1) : 0;
+      }
+      if (list.length) EVENT_FRAC[list[list.length - 1]] = 1;
     }
   }
   function updateRoutes(){
@@ -908,6 +941,7 @@
     buildBorders();
     buildRivers();
     buildRoutes();
+    buildRouteSync();
     buildEvents();
     buildLabels();
     buildParticles();
@@ -979,6 +1013,31 @@
   /* ---------------- 每帧逻辑 ---------------- */
   function tickTimeline(dt){
     if (!state.playing || !state.started || state.scrubbing) return;
+    if (!opts.autoPause){
+      /* 静默浏览：按幕推进，每幕约 3 秒（速度滑块可整体调节快慢） */
+      var lastI = EVENTS.length - 1;
+      if (state.cur >= lastI){
+        state.t = T1;
+        updateHUD(); updateCard(EVENTS[lastI]); updateListSel(); drawChart(); fxEvent(lastI); showCard(false); setPlaying(false);
+        renderTimeline(); return;
+      }
+      var nxt = EVENTS[state.cur + 1];
+      var dur = clamp(3.0 * 2.5 / (state.speed || 2.5), 0.8, 12);
+      state.silentT = (state.silentT || 0) + dt;
+      var kk = clamp(state.silentT / dur, 0, 1);
+      state.t = lerp(EVENTS[state.cur].y, nxt.y, kk);
+      updateHUDTime();
+      if (kk >= 1){
+        state.cur++;
+        state.silentT = 0;
+        state.t = nxt.y;
+        updateHUD(); updateCard(nxt); updateListSel(); drawChart();
+        fxEvent(state.cur); flyToEvent(nxt); showCard(false);
+        if (state.cur >= lastI){ state.t = T1; renderTimeline(); setPlaying(false); return; }
+      }
+      renderTimeline();
+      return;
+    }
     state.t += state.speed * dt;
     if (state.t > T1) state.t = T1;
     var guard = 0;
@@ -1082,7 +1141,7 @@
     var play = $('sbPlay');
     play.addEventListener('click', function(){
       if (!state.started){ startTour(true); return; }
-      if (state.t >= T1 - 0.001){ state.t = T0; state.cur = 0; updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); fxEvent(0); flyToEvent(EVENTS[0]); showCard(true); }
+      if (state.t >= T1 - 0.001){ state.t = T0; state.cur = 0; state.silentT = 0; updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); fxEvent(0); flyToEvent(EVENTS[0]); showCard(true); }
       setPlaying(!state.playing);
     });
     $('sbPrev').addEventListener('click', function(){ if (!state.started) startTour(true); prevEvent(); });
@@ -1108,6 +1167,7 @@
       return T0 + f * (T1 - T0);
     }
     function scrubTo(t){
+      state.silentT = 0;
       state.t = clamp(t, T0, T1);
       var idx = 0;
       for (var i = 0; i < EVENTS.length; i++){ if (EVENTS[i].y <= state.t + 1e-4) idx = i; else break; }
@@ -1174,6 +1234,7 @@
     opts.autoPause = !!pauseAtEvents;
     syncOptUI();
     state.started = true;
+    state.silentT = 0;
     state.t = EVENTS[0].y; state.cur = 0;
     updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); renderTimeline();
     fxEvent(0);

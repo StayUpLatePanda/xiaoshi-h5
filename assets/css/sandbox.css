@@ -178,12 +178,12 @@
 .sb-intro-stats b{font-family:var(--serif);font-size:26px;font-weight:700;color:var(--gold-bright);white-space:nowrap}
 .sb-intro-stats span{font-size:11.5px;letter-spacing:1.5px;color:var(--muted);white-space:nowrap}
 .sb-intro-btns{display:flex;justify-content:center;gap:16px}
-.sb-btn-primary{padding:13px 40px;border-radius:9px;border:1px solid rgba(255,150,120,.65);cursor:pointer;font-family:var(--serif);font-size:18px;font-weight:700;
+.sb-btn-primary{min-width:176px;padding:14px 34px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid rgba(255,150,120,.65);cursor:pointer;font-family:var(--serif);font-size:18px;font-weight:700;
   letter-spacing:5px;color:#fff5e8;background:linear-gradient(135deg,#c22a1c,#e8402f);box-shadow:0 0 28px rgba(232,64,47,.5);animation:sbPulse 2.2s infinite;transition:transform .15s}
-.sb-btn-ghost{padding:13px 30px;border-radius:9px;border:1px solid var(--line);cursor:pointer;font-family:var(--serif);font-size:16px;letter-spacing:4px;color:var(--muted);background:none;transition:all .2s}
-.sb-btn-ghost:hover{color:var(--gold);border-color:var(--line-strong)}
+.sb-btn-ghost{min-width:176px;padding:14px 34px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;border:1px solid rgba(201,164,92,.72);cursor:pointer;font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:2px;color:var(--gold-bright);background:rgba(201,164,92,.12);transition:all .2s}
+.sb-btn-ghost:hover{color:#fff5e8;border-color:var(--gold-bright);background:rgba(201,164,92,.24)}
 .sb-btn-primary:active,.sb-btn-ghost:active{transform:scale(.96)}
-.sb-intro-note{margin-top:22px;font-size:12px;letter-spacing:1px;color:rgba(147,161,176,.75)}
+.sb-intro-note{margin-top:22px;font-size:14px;letter-spacing:1px;color:rgba(200,206,214,.88)}
 .sb-fallback{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;text-align:center;padding:60px;
   background:#070d16;font-family:var(--serif);font-size:24px;color:var(--gold);letter-spacing:2px}
 .sb-fallback.on{display:flex}
