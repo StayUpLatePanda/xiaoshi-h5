@@ -222,8 +222,10 @@
       em.textContent = txt;
     }
   }
+  var _lastHudDate = '';
   function updateHUDTime(){
-    $('sbHudDate').textContent = fmtDate(state.t);
+    var s = fmtDate(state.t);
+    if (s !== _lastHudDate){ _lastHudDate = s; $('sbHudDate').textContent = s; }
   }
   function updateCard(ev){
     if (!ev) ev = EVENTS[state.cur];
@@ -249,10 +251,14 @@
     state.cardOpen = show;
     $('sbCard').classList.toggle('show', show);
   }
+  var _lastFrac = -1;
   function renderTimeline(){
     var frac = clamp((state.t - T0) / (T1 - T0), 0, 1);
-    $('sbFill').style.width = (frac * 100) + '%';
-    $('sbThumb').style.left = (frac * 100) + '%';
+    var pct = Math.round(frac * 1000) / 10;   // 0.1% 精度，避免每帧写 DOM
+    if (pct === _lastFrac) return;
+    _lastFrac = pct;
+    $('sbFill').style.width = pct + '%';
+    $('sbThumb').style.left = pct + '%';
   }
   function buildTicks(){
     var box = $('sbTicks'); box.innerHTML = '';
@@ -569,7 +575,7 @@
   }
 
   function buildTerrain(){
-    var segX = 230, segZ = 186, WX = 380, WZ = 310;
+    var segX = 170, segZ = 138, WX = 380, WZ = 310;
     var geo = new THREE.PlaneGeometry(WX, WZ, segX, segZ);
     geo.rotateX(-Math.PI / 2);
     var pos = geo.attributes.position;
@@ -583,7 +589,8 @@
     }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     geo.computeVertexNormals();
-    var mat = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:0.96, metalness:0.02 });
+    /* 地形是哑光面，Lambert 逐顶点光照比 Standard(PBR) 便宜很多，观感基本一致 */
+    var mat = new THREE.MeshLambertMaterial({ vertexColors:true });
     terrainMesh = new THREE.Mesh(geo, mat);
     terrainMesh.position.y = -0.05;
     scene.add(terrainMesh);
@@ -829,26 +836,32 @@
       var it = labelItems[i], el = it.el, show = true;
       if (it.kind === 'prov'){ show = provOn; }
       else {
-        show = namesOn && it.place === curPlace;
-        el.classList.toggle('cur', it.place === curPlace);
+        var isCur = it.place === curPlace;
+        show = namesOn && isCur;
+        if (it._cur !== isCur){ it._cur = isCur; el.classList.toggle('cur', isCur); }
       }
       if (show){
         _v3.set(it.x, it.e * HGT * opts.terrain + (it.kind === 'place' ? 2.2 : 0.6), it.z);
         _v3.project(camera);
         if (_v3.z > 1 || _v3.x < -1.1 || _v3.x > 1.1 || _v3.y < -1.1 || _v3.y > 1.1){ show = false; }
         else {
-          var sx = (_v3.x * 0.5 + 0.5) * VW + (it.ox || 0), sy = (-_v3.y * 0.5 + 0.5) * VH + (it.oy || 0);
-          el.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) translate(-50%,-100%)';
+          var sx = ((_v3.x * 0.5 + 0.5) * VW + (it.ox || 0)).toFixed(1);
+          var sy = ((-_v3.y * 0.5 + 0.5) * VH + (it.oy || 0)).toFixed(1);
+          /* 相机静止时位置不变，避免每帧重复写 35+ 个标签的 style 触发样式计算 */
+          if (it._sx !== sx || it._sy !== sy){
+            it._sx = sx; it._sy = sy;
+            el.style.transform = 'translate(' + sx + 'px,' + sy + 'px) translate(-50%,-100%)';
+          }
         }
       }
-      el.classList.toggle('off', !show);
+      if (it._off !== !show){ it._off = !show; el.classList.toggle('off', !show); }
     }
   }
 
   /* ---------------- 粒子（星尘 / 星点） ---------------- */
   var starMat = null, particlePoints = null;
   function buildParticles(){
-    var N = 520, pos = new Float32Array(N * 3);
+    var N = 170, pos = new Float32Array(N * 3);
     particleBase = new Float32Array(N * 2);
     for (var i = 0; i < N; i++){
       pos[i * 3] = (Math.random() * 2 - 1) * 125;
@@ -864,7 +877,7 @@
     particlePoints = new THREE.Points(particleGeo, particleMat);
     particlePoints.frustumCulled = false; scene.add(particlePoints);
     /* 高空星点 */
-    var M = 90, spos = new Float32Array(M * 3);
+    var M = 40, spos = new Float32Array(M * 3);
     for (var j = 0; j < M; j++){
       spos[j * 3] = (Math.random() * 2 - 1) * 150;
       spos[j * 3 + 1] = 52 + Math.random() * 60;
@@ -932,8 +945,9 @@
   function init3D(){
     camera = new THREE.PerspectiveCamera(48, VW / VH, 0.5, 3000);
     camera.position.set(0, 300, 380);
-    renderer = new THREE.WebGLRenderer({ canvas:$('sbCanvas'), antialias:true, alpha:true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    /* 移动端优化：关闭 MSAA、像素比封顶 1.5（画布 750 宽缩到手机屏约 390 CSS 宽，1.5 倍已接近物理分辨率） */
+    renderer = new THREE.WebGLRenderer({ canvas:$('sbCanvas'), antialias:false, alpha:true, powerPreference:'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(VW, VH, false);
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1103,10 +1117,13 @@
     }
   }
   var lastNow = 0;
+  /* 自适应分辨率：连续 80 帧平均超过 30ms 就自动降一档像素比，弱机也能保持流畅 */
+  var _pr = Math.min(window.devicePixelRatio || 1, 1.5), _acc = 0, _cnt = 0, _pnow = 0;
   function loop(now){
     requestAnimationFrame(loop);
-    if (!state.open || state.fallback) { lastNow = now; return; }
+    if (!state.open || state.fallback) { lastNow = now; _pnow = now; _acc = 0; _cnt = 0; return; }
     var dt = (now - lastNow) / 1000;
+    var raw = now - lastNow;
     if (!(dt > 0) || dt > 0.08) dt = 0.016;
     lastNow = now;
     var sec = now / 1000;
@@ -1121,6 +1138,17 @@
       updateLabels();
       updateParticles(dt, sec);
       renderer.render(scene, camera);
+      if (raw > 0 && raw < 250){
+        _acc += raw; _cnt++;
+        if (_cnt >= 80){
+          var avg = _acc / _cnt; _acc = 0; _cnt = 0;
+          if (avg > 30 && _pr > 0.76){
+            _pr = Math.max(0.75, _pr - 0.25);
+            renderer.setPixelRatio(_pr);
+            renderer.setSize(VW, VH, false);
+          }
+        }
+      }
     }
   }
 

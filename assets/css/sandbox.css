@@ -16,8 +16,8 @@
 .sb-vignette{position:absolute;inset:0;z-index:3;pointer-events:none;
   background:radial-gradient(at 50% 42%,rgba(0,0,0,0) 46%,rgba(2,4,8,.62) 100%),
              linear-gradient(180deg,rgba(4,7,12,.72) 0%,rgba(4,7,12,0) 17%,rgba(4,7,12,0) 64%,rgba(4,7,12,.82) 100%)}
-.sb-grain{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:.05;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* 全屏噪点层每帧都要和 WebGL 画布混合，移动端开销大，隐藏 */
+.sb-grain{display:none}
 #sbLabels{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .sb-lbl{position:absolute;left:0;top:0;font-family:var(--serif);font-size:12px;letter-spacing:0.5px;color:rgba(216,198,152,.5);
   white-space:nowrap;transform:translate(-50%,-50%);text-shadow:0 1px 3px rgba(0,0,0,.9);transition:opacity .3s}
@@ -189,6 +189,7 @@
 .sb-fallback.on{display:flex}
 
 @keyframes sbBlink{0%,100%{opacity:1}50%{opacity:.3}}
-@keyframes sbPulse{0%,100%{box-shadow:0 0 20px rgba(232,64,47,.45)}50%{box-shadow:0 0 38px rgba(245,197,66,.8)}}
+/* 只做 opacity 呼吸，避免每帧重绘大面积 box-shadow */
+@keyframes sbPulse{0%,100%{opacity:1}50%{opacity:.78}}
 @keyframes sbFade{from{opacity:0}to{opacity:1}}
 @keyframes sbRise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
