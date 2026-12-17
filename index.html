@@ -395,7 +395,7 @@
           </section>
           <section class="sb-sec">
             <h4>效果</h4>
-            <label class="sb-row sb-swrow"><span>事件自动暂停</span><input type="checkbox" data-opt="autoPause" checked><i class="sb-sw"></i></label>
+            <label class="sb-row sb-swrow"><span>事件自动暂停（逐幕手动点播）</span><input type="checkbox" data-opt="autoPause"><i class="sb-sw"></i></label>
             <label class="sb-row sb-swrow"><span>辉光特效</span><input type="checkbox" data-opt="glow" checked><i class="sb-sw"></i></label>
             <div class="sb-row sb-slrow"><span>辉光强度</span><input type="range" data-opt="glowStrength" min="0.2" max="1.5" step="0.05" value="0.85"></div>
             <div class="sb-row sb-slrow"><span>粒子密度</span><input type="range" data-opt="particle" min="0" max="1" step="0.05" value="0.6"></div>
@@ -423,7 +423,7 @@
             <button class="sb-btn-primary" id="sbStart" type="button">开始巡礼</button>
             <button class="sb-btn-ghost" id="sbSilent" type="button">静默浏览</button>
           </div>
-          <p class="sb-intro-note">开始巡礼：每到一处史实自动停驻讲解 · 静默浏览：每约 3 秒自动推进一幕</p>
+          <p class="sb-intro-note">开始巡礼：自动逐幕连续播放并展示史实卡 · 静默浏览：隐藏史实卡，每约 3 秒推进一幕</p>
         </div>
       </div>
 
@@ -461,7 +461,7 @@
     loading = true;
     var btn = document.getElementById('btnAtlas');
     if (btn){ btn.setAttribute('data-txt', btn.textContent); btn.textContent = '正在加载 3D 沙盘…'; }
-    var files = ['assets/vendor/three.min.js', 'assets/js/china-geo.js', 'assets/js/sandbox3d.js?v=20261217d'];
+    var files = ['assets/vendor/three.min.js', 'assets/js/china-geo.js', 'assets/js/sandbox3d.js?v=20261217e'];
     (function next(i){
       if (i >= files.length){
         loading = false;

@@ -159,11 +159,13 @@
   /* ---------------- 状态 ---------------- */
   var state = {
     open:false, inited:false, fallback:false, started:false,
-    t:T0, cur:0, playing:false, speed:2.5, cardOpen:false,
+    t:T0, cur:0, playing:false, speed:2.5, cardOpen:false, silent:false,
     scrubbing:false, filter:'全部'
   };
+  /* 开始巡礼（silent:false）与静默浏览（silent:true）都按幕自动连续播放，每幕停留时长不同；
+     opts.autoPause 仅在设置面板手动勾选时生效（逐幕停驻、需手动点播放） */
   var opts = {
-    follow:true, autoPause:true, glow:true, glowStrength:0.85, particle:0.6, terrain:1.0, brightness:1.0,
+    follow:true, autoPause:false, glow:true, glowStrength:0.85, particle:0.6, terrain:1.0, brightness:1.0,
     layers:{ study:true, create:true, west:true, school:true, names:true, rivers:true, borders:true, preview:false }
   };
   var defaultOpts = JSON.parse(JSON.stringify(opts));
@@ -304,7 +306,7 @@
     b.classList.toggle('attn', !state.playing && state.started && state.cur < EVENTS.length - 1);
     if (state.playing){
       /* 若已在终点，回到开头重播 */
-      if (state.t >= T1 - 0.001){ state.t = T0; state.cur = 0; state.silentT = 0; updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); fxEvent(0); flyToEvent(EVENTS[0]); showCard(true); }
+      if (state.t >= T1 - 0.001){ state.t = T0; state.cur = 0; state.silentT = 0; updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); fxEvent(0); flyToEvent(EVENTS[0]); showCard(!state.silent); }
       state.started = true;
     }
   }
@@ -1014,15 +1016,17 @@
   function tickTimeline(dt){
     if (!state.playing || !state.started || state.scrubbing) return;
     if (!opts.autoPause){
-      /* 静默浏览：按幕推进，每幕约 3 秒（速度滑块可整体调节快慢） */
+      /* 连续播放：按幕推进，开始巡礼每幕约 4.5 秒（显示史实卡），静默浏览每幕约 3 秒（隐藏史实卡） */
       var lastI = EVENTS.length - 1;
+      var withCard = !state.silent;
       if (state.cur >= lastI){
         state.t = T1;
-        updateHUD(); updateCard(EVENTS[lastI]); updateListSel(); drawChart(); fxEvent(lastI); showCard(false); setPlaying(false);
+        updateHUD(); updateCard(EVENTS[lastI]); updateListSel(); drawChart(); fxEvent(lastI); showCard(withCard); setPlaying(false);
         renderTimeline(); return;
       }
       var nxt = EVENTS[state.cur + 1];
-      var dur = clamp(3.0 * 2.5 / (state.speed || 2.5), 0.8, 12);
+      var dwell = (state.silent ? 3.0 : 4.5) * 2.5 / (state.speed || 2.5);
+      var dur = clamp(dwell, 0.8, 16);
       state.silentT = (state.silentT || 0) + dt;
       var kk = clamp(state.silentT / dur, 0, 1);
       state.t = lerp(EVENTS[state.cur].y, nxt.y, kk);
@@ -1032,7 +1036,7 @@
         state.silentT = 0;
         state.t = nxt.y;
         updateHUD(); updateCard(nxt); updateListSel(); drawChart();
-        fxEvent(state.cur); flyToEvent(nxt); showCard(false);
+        fxEvent(state.cur); flyToEvent(nxt); showCard(withCard);
         if (state.cur >= lastI){ state.t = T1; renderTimeline(); setPlaying(false); return; }
       }
       renderTimeline();
@@ -1141,7 +1145,7 @@
     var play = $('sbPlay');
     play.addEventListener('click', function(){
       if (!state.started){ startTour(true); return; }
-      if (state.t >= T1 - 0.001){ state.t = T0; state.cur = 0; state.silentT = 0; updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); fxEvent(0); flyToEvent(EVENTS[0]); showCard(true); }
+      if (state.t >= T1 - 0.001){ state.t = T0; state.cur = 0; state.silentT = 0; updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); fxEvent(0); flyToEvent(EVENTS[0]); showCard(!state.silent); }
       setPlaying(!state.playing);
     });
     $('sbPrev').addEventListener('click', function(){ if (!state.started) startTour(true); prevEvent(); });
@@ -1231,7 +1235,7 @@
   /* ---------------- 开场 / 开关 ---------------- */
   function startTour(pauseAtEvents){
     $('sbIntro').classList.add('hide');
-    opts.autoPause = !!pauseAtEvents;
+    state.silent = !pauseAtEvents;
     syncOptUI();
     state.started = true;
     state.silentT = 0;
