@@ -512,15 +512,17 @@
     e -= gauss(lon, lat, 124.5, 45.5, 4.0, 4.0) * 0.12;      // 东北平原
     e += (Math.sin(lon * 0.8 + lat * 0.5) * Math.sin(lat * 0.7 - lon * 0.3) + 0.5 * Math.sin(lon * 1.5 + lat * 1.1)) * 0.016;
     var m = landAt(lon, lat);
-    return clamp(e * edge * m, 0, 1.05);
+    /* 陆地上给一个保底高程：华北平原、长江中下游平原等低地 e 接近 0，
+       以前会被当成海面涂成深蓝（看起来“空白只剩名字”），这里保证陆地始终高于海平面 */
+    return clamp(Math.max(e, 0.055) * edge * m, 0, 1.05);
   }
   function terrainY(lon, lat, extra){
     return terrainE(lon, lat) * HGT * opts.terrain + (extra || 0);
   }
   /* 高程 → 顶点色 */
   var PAL = [
-    [0.00, [0x07,0x0e,0x18]], [0.07, [0x0e,0x17,0x14]], [0.26, [0x1c,0x2a,0x1d]], [0.48, [0x2e,0x3a,0x26]],
-    [0.70, [0x4a,0x45,0x32]], [0.88, [0x6f,0x6a,0x5a]], [1.06, [0x9a,0xa6,0xb4]]
+    [0.00, [0x07,0x0e,0x18]], [0.04, [0x18,0x26,0x20]], [0.22, [0x24,0x33,0x24]], [0.46, [0x31,0x3c,0x27]],
+    [0.68, [0x4a,0x45,0x32]], [0.86, [0x6f,0x6a,0x5a]], [1.06, [0x9a,0xa6,0xb4]]
   ];
   function palette(e){
     for (var i = 1; i < PAL.length; i++){
