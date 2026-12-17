@@ -1279,6 +1279,7 @@
     $('stage').classList.remove('sb-open');
     if (window.__carResume) window.__carResume();
   }
+  window.__atlasOpen = openAtlas;
   window.openAtlas = openAtlas;
   window.closeAtlas = closeAtlas;
 })();

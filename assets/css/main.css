@@ -113,25 +113,22 @@ img{-webkit-user-drag:none}
 /* ===== 节点页背景与照片画框 ===== */
 .node-page{background:radial-gradient(118% 74% at 50% 38%,#3c2117 0%,#2b150f 46%,#1a0c08 100%)}
 .node-page .fx{background:linear-gradient(180deg,rgba(14,7,4,.3) 0%,rgba(14,7,4,0) 26%,rgba(14,7,4,0) 60%,rgba(14,7,4,.48) 100%)}
-.frame{position:absolute;z-index:3;transform:rotate(var(--rot,0deg));transform-origin:50% 50%;
-  filter:drop-shadow(0 14px 18px rgba(30,12,6,.55))}
+.frame{position:absolute;z-index:3;transform:rotate(var(--rot,0deg));transform-origin:50% 50%}
+/* iOS / 微信 WebKit 对“父级 filter + 多层 mask-composite”兼容很差（照片整块不显示甚至白屏重载），
+   这里改为单层渐变遮罩 + 普通阴影，避免多层 mask 与 filter 叠加 */
 .frame .ph{position:absolute;inset:0;overflow:hidden;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 46px,#000 calc(100% - 46px),transparent 100%),
-    linear-gradient(to bottom,transparent 0,#000 46px,#000 calc(100% - 46px),transparent 100%);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to right,transparent 0,#000 46px,#000 calc(100% - 46px),transparent 100%),
-    linear-gradient(to bottom,transparent 0,#000 46px,#000 calc(100% - 46px),transparent 100%);
-  mask-composite:intersect}
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 46px,#000 calc(100% - 46px),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 46px,#000 calc(100% - 46px),transparent 100%);
+  box-shadow:0 12px 20px rgba(30,12,6,.38)}
 .frame .ph > img.crop{position:absolute;left:0;top:0;max-width:none;max-height:none;display:block;
-  user-select:none;-webkit-user-drag:none;filter:saturate(.95) contrast(1.07) brightness(.98) sepia(.05)}
+  user-select:none;-webkit-user-drag:none}
 
 /* ===== 图随轴动轮播 ===== */
 .frame .ph .slides{position:absolute;inset:0}
 .frame .ph .slide{position:absolute;inset:0;opacity:0;transform:scale(1.04);pointer-events:none;
   transition:opacity .45s ease,transform .45s ease}
 .frame .ph .slide.on{opacity:1;transform:none}
-.frame .ph .slide img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;
-  filter:saturate(.95) contrast(1.07) brightness(.98) sepia(.05)}
+.frame .ph .slide img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .car{position:absolute;z-index:5;pointer-events:none;font-family:"KaiTi","STKaiti","KaiTi_GB2312",serif}
 .car-badge{position:absolute;left:24px;top:24px;height:38px;padding:0 15px;border-radius:19px;display:inline-flex;align-items:center;
   background:rgba(20,12,9,.66);border:1px solid rgba(243,214,162,.43);color:#FFE8BE;font-size:17px;letter-spacing:1px;white-space:nowrap;

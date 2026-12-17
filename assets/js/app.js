@@ -45,17 +45,50 @@
     img.addEventListener('load', function(){ fitCrop(img); });
   }
   Array.prototype.forEach.call(document.querySelectorAll('img.crop'), setupCrop);
+  /* 弱网 / 边缘节点偶发失败时自动重试图片（带参数绕开失败缓存） */
+  function setImgSrc(im, url){
+    if (!im || !url) return;
+    im.__baseSrc = url;
+    im.__try = 0;
+    if (!im.__retryBound){
+      im.__retryBound = true;
+      im.addEventListener('error', function(){
+        if (!im.__baseSrc) return;
+        var n = im.__try || 0;
+        if (n >= 3) return;
+        im.__try = n + 1;
+        setTimeout(function(){
+          im.src = im.__baseSrc + (im.__baseSrc.indexOf('?') >= 0 ? '&' : '?') + 'r=' + im.__try + '_' + Date.now();
+        }, 900 * im.__try);
+      });
+    }
+    im.src = url;
+  }
+  function retryBrokenImgs(root){
+    var imgs = (root || document).querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++){
+      var im = imgs[i];
+      if (im.__baseSrc && im.complete && im.naturalWidth === 0 && (im.__try || 0) < 3){
+        im.__try = (im.__try || 0) + 1;
+        im.src = im.__baseSrc + (im.__baseSrc.indexOf('?') >= 0 ? '&' : '?') + 'r=' + im.__try + '_' + Date.now();
+      }
+    }
+  }
   function loadPage(n){
     if (PAGE_LOADED[n]) return;
     PAGE_LOADED[n] = true;
     var imgs = document.querySelectorAll('#p' + n + ' img[data-src]');
     Array.prototype.forEach.call(imgs, function(im){
-      im.src = im.getAttribute('data-src');
+      var url = im.getAttribute('data-src');
       im.removeAttribute('data-src');
+      setImgSrc(im, url);
       if (im.classList.contains('crop')) fitCrop(im);
     });
   }
   loadPage(2);
+  Array.prototype.forEach.call(document.querySelectorAll('img[src]'), function(im){
+    if (!im.__baseSrc && !im.getAttribute('data-src')) setImgSrc(im, im.getAttribute('src'));
+  });
 
   /* ---------- 时间轴组件 ---------- */
   var POS = { 4: [9, 36.3, 63.7, 91], 5: [8, 29, 50, 71, 92], 6: [6, 23.6, 41.2, 58.8, 76.4, 94] };
@@ -256,7 +289,9 @@
         for (var k = 0; k < slides.length; k++){
           var s = slides[k];
           if (s.g === g && s.img.getAttribute('data-src')){
-            s.img.src = s.img.getAttribute('data-src'); s.img.removeAttribute('data-src');
+            var url = s.img.getAttribute('data-src');
+            s.img.removeAttribute('data-src');
+            setImgSrc(s.img, url);
           }
         }
       }
@@ -753,6 +788,7 @@
     $('p' + n).classList.add('active');
     cur = n;
     activate(n);
+    retryBrokenImgs($('p' + n));
   }
   window.go = go;
   window.showRoute = function(key){
@@ -878,6 +914,7 @@
     else {
       if (musicOn){ var pr = bgm.play(); if (pr && pr.catch) pr.catch(function(){}); }
       if (window.__carResume) window.__carResume();
+      if (cur) retryBrokenImgs($('p' + cur));
     }
   });
   setTimeout(hideMusicTip, 7000);
