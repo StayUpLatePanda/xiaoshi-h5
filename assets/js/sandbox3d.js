@@ -593,23 +593,25 @@
     borderGroup = new THREE.Group();
     var geoList = window.CHINA_GEO || [];
     var mat = new THREE.LineBasicMaterial({ color:0xd8c698, transparent:true, opacity:0.33, depthWrite:false });
+    /* 所有省界/岛屿轮廓合并为一个 LineSegments，避免小岛变多后 draw call 暴涨 */
+    var segs = [];
+    function pushV(lon, lat){
+      segs.push(px(lon), terrainE(lon, lat) * HGT + 0.22, pz(lat));
+    }
     for (var p = 0; p < geoList.length; p++){
       var rings = geoList[p].r || [];
       for (var r = 0; r < rings.length; r++){
         var ring = rings[r], n = ring.length;
         if (n < 3) continue;
-        var arr = new Float32Array(n * 3);
         for (var i = 0; i < n; i++){
-          var lon = ring[i][0], lat = ring[i][1];
-          arr[i * 3] = px(lon);
-          arr[i * 3 + 1] = terrainE(lon, lat) * HGT + 0.22;
-          arr[i * 3 + 2] = pz(lat);
+          var a = ring[i], b = ring[(i + 1) % n];
+          pushV(a[0], a[1]); pushV(b[0], b[1]);
         }
-        var g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-        borderGroup.add(new THREE.Line(g, mat));
       }
     }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(segs), 3));
+    borderGroup.add(new THREE.LineSegments(g, mat));
     lineGroup.add(borderGroup);
   }
 
@@ -794,7 +796,10 @@
       el.className = 'sb-lbl' + (g.n === '北京' || g.n === '上海' ? ' big' : '');
       el.textContent = g.n;
       box.appendChild(el);
-      labelItems.push({ el:el, x:px(g.c[0]), z:pz(g.c[1]), e:terrainE(g.c[0], g.c[1]), kind:'prov', name:g.n });
+      /* 港澳相邻且面积小，标签做少量错位避免重叠 */
+      var lox = g.n === '香港' ? 16 : (g.n === '澳门' ? -18 : 0);
+      var loy = g.n === '香港' ? -10 : (g.n === '澳门' ? 6 : 0);
+      labelItems.push({ el:el, x:px(g.c[0]), z:pz(g.c[1]), e:terrainE(g.c[0], g.c[1]), kind:'prov', name:g.n, ox:lox, oy:loy });
     }
     var seen = {};
     for (var k = 0; k < EVENTS.length; k++){
@@ -832,7 +837,7 @@
         _v3.project(camera);
         if (_v3.z > 1 || _v3.x < -1.1 || _v3.x > 1.1 || _v3.y < -1.1 || _v3.y > 1.1){ show = false; }
         else {
-          var sx = (_v3.x * 0.5 + 0.5) * VW, sy = (-_v3.y * 0.5 + 0.5) * VH;
+          var sx = (_v3.x * 0.5 + 0.5) * VW + (it.ox || 0), sy = (-_v3.y * 0.5 + 0.5) * VH + (it.oy || 0);
           el.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) translate(-50%,-100%)';
         }
       }
