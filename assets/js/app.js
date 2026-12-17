@@ -812,7 +812,7 @@
     var last = 0;
     function frame(now){
       requestAnimationFrame(frame);
-      if (document.hidden || now - last < 33) return;
+      if (document.hidden || $('atlas').classList.contains('on') || now - last < 66) return;
       last = now;
       var t = now * 0.001;
       dctx.clearRect(0, 0, DW, DH);
