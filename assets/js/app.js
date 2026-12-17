@@ -73,6 +73,11 @@
         (noLabel ? '' : '<span class="tl-lab">' + nodes[i].l + '</span>') + '</button>';
     }
     el.innerHTML = html;
+    /* 轨道起止对齐首尾节点圆心，进度线才能准确连到最后一个节点 */
+    var track = el.querySelector('.tl-track');
+    track.style.left = pos[0] + '%';
+    track.style.right = (100 - pos[n - 1]) + '%';
+    var span = pos[n - 1] - pos[0];
     var fill = el.querySelector('.tl-fill');
     var nodeEls = [].slice.call(el.querySelectorAll('.tl-node'));
     var st = { cur: -1, lit: -1, timer: null, playing: false, locked: el.classList.contains('locked') };
@@ -83,7 +88,7 @@
         nodeEls[i].classList.toggle('lit', i <= upto);
         nodeEls[i].classList.toggle('cur', i === curIdx);
       }
-      fill.style.width = upto >= 0 ? pos[upto] + '%' : '0%';
+      fill.style.width = upto >= 0 ? ((pos[upto] - pos[0]) / span * 100) + '%' : '0%';
     }
     function reset(){ clearTimer(); st.lit = -1; st.cur = -1; st.playing = false; paint(-1, -1); }
     function lock(b){ st.locked = b; el.classList.toggle('locked', b); if (b) reset(); }
