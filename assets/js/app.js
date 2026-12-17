@@ -838,14 +838,15 @@
 
   /* ---------- 氛围粒子 ---------- */
   var dust = $('dust'), dctx = dust.getContext('2d');
-  var DW = 375, DH = 667;
+  /* 粒子层是虚焦光点，用 250×445 的低分辨率画布再拉伸，减少重绘像素 */
+  var DW = 250, DH = 445;
   dust.width = DW; dust.height = DH;
   var parts = [];
   function initParts(){
     parts = [];
-    for (var i = 0; i < 26; i++){
-      parts.push({ x: Math.random() * DW, y: Math.random() * DH, r: 0.8 + Math.random() * 1.6,
-        sp: 0.18 + Math.random() * 0.35, ph: Math.random() * 6.283, a: 0.18 + Math.random() * 0.34 });
+    for (var i = 0; i < 16; i++){
+      parts.push({ x: Math.random() * DW, y: Math.random() * DH, r: 0.55 + Math.random() * 1.05,
+        sp: 0.12 + Math.random() * 0.24, ph: Math.random() * 6.283, a: 0.18 + Math.random() * 0.34 });
     }
   }
   (function dustLoop(){
@@ -853,7 +854,7 @@
     var last = 0;
     function frame(now){
       requestAnimationFrame(frame);
-      if (document.hidden || $('atlas').classList.contains('on') || now - last < 66) return;
+      if (document.hidden || $('atlas').classList.contains('on') || now - last < 100) return;
       last = now;
       var t = now * 0.001;
       dctx.clearRect(0, 0, DW, DH);
@@ -920,12 +921,23 @@
   setTimeout(hideMusicTip, 7000);
 
   /* ---------- 首屏预加载与 ?p= 预览 ---------- */
+  function preloadDecode(n){
+    var imgs = document.querySelectorAll('#p' + n + ' img');
+    for (var k = 0; k < imgs.length; k++){
+      var im = imgs[k];
+      if (im.decode){
+        try { var pr = im.decode(); if (pr && pr['catch']) pr['catch'](function(){}); } catch (e) {}
+      }
+    }
+  }
   window.addEventListener('load', function(){
     var rest = [3, 4, 5, 6, 7, 8, 9], i = 0;
     var idle = window.requestIdleCallback || function(fn){ return setTimeout(fn, 120); };
     (function next(){
       if (i >= rest.length) return;
-      loadPage(rest[i++]);
+      var n = rest[i++];
+      loadPage(n);
+      preloadDecode(n);
       idle(next, { timeout: 900 });
     })();
   });
