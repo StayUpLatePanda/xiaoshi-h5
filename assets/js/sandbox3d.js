@@ -1189,6 +1189,7 @@
     $('atlasClose').addEventListener('click', closeAtlas);
     $('sbStart').addEventListener('click', function(){ startTour(true); });
     $('sbSilent').addEventListener('click', function(){ startTour(false); });
+    $('sbModeBtn').addEventListener('click', reopenIntro);
     $('sbViewGlobal').addEventListener('click', viewGlobal);
     $('sbViewTop').addEventListener('click', viewTop);
     $('sbViewReset').addEventListener('click', resetView);
@@ -1263,17 +1264,30 @@
 
   /* ---------------- 开场 / 开关 ---------------- */
   function startTour(pauseAtEvents){
+    var resuming = state.started;
     $('sbIntro').classList.add('hide');
     state.silent = !pauseAtEvents;
     syncOptUI();
-    state.started = true;
     state.silentT = 0;
-    state.t = EVENTS[0].y; state.cur = 0;
-    updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); renderTimeline();
-    fxEvent(0);
-    if (opts.follow) flyToEvent(EVENTS[0]);
+    if (!resuming){
+      state.started = true;
+      state.t = EVENTS[0].y; state.cur = 0;
+      updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); renderTimeline();
+      fxEvent(0);
+      if (opts.follow) flyToEvent(EVENTS[0]);
+    } else {
+      state.t = EVENTS[state.cur].y;
+      updateHUDTime();
+    }
     if (pauseAtEvents){ showCard(true); setPlaying(false); }
     else { showCard(false); setPlaying(true); }
+  }
+  function reopenIntro(){
+    if (!state.started) return;
+    setPlaying(false);
+    closeDrawers();
+    $('sbIntroNote').textContent = '已保留当前进度 · 重新选择：开始巡礼（展示史实卡）/ 静默浏览（隐藏史实卡，每约 3 秒推进一幕）';
+    $('sbIntro').classList.remove('hide');
   }
 
   var uiBound = false;

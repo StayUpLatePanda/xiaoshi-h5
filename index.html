@@ -373,6 +373,13 @@
         </div>
         <div class="sb-cfg-body">
           <section class="sb-sec">
+            <h4>浏览方式</h4>
+            <div class="sb-row sb-btnrow">
+              <button class="sb-obtn" id="sbModeBtn" type="button">切换浏览方式</button>
+            </div>
+            <p class="sb-tip">重新弹出开场选择（开始巡礼 / 静默浏览），并从当前进度继续</p>
+          </section>
+          <section class="sb-sec">
             <h4>视角</h4>
             <label class="sb-row sb-swrow"><span>镜头跟随事件</span><input type="checkbox" data-opt="follow" checked><i class="sb-sw"></i></label>
             <div class="sb-row sb-btnrow">
@@ -423,7 +430,7 @@
             <button class="sb-btn-primary" id="sbStart" type="button">开始巡礼</button>
             <button class="sb-btn-ghost" id="sbSilent" type="button">静默浏览</button>
           </div>
-          <p class="sb-intro-note">开始巡礼：自动逐幕连续播放并展示史实卡 · 静默浏览：隐藏史实卡，每约 3 秒推进一幕</p>
+          <p class="sb-intro-note" id="sbIntroNote">开始巡礼：自动逐幕连续播放并展示史实卡 · 静默浏览：隐藏史实卡，每约 3 秒推进一幕</p>
         </div>
       </div>
 
@@ -461,7 +468,7 @@
     loading = true;
     var btn = document.getElementById('btnAtlas');
     if (btn){ btn.setAttribute('data-txt', btn.textContent); btn.textContent = '正在加载 3D 沙盘…'; }
-    var files = ['assets/vendor/three.min.js', 'assets/js/china-geo.js?v=20261217a', 'assets/js/sandbox3d.js?v=20261218c'];
+    var files = ['assets/vendor/three.min.js', 'assets/js/china-geo.js?v=20261217a', 'assets/js/sandbox3d.js?v=20261218e'];
     (function next(i){
       if (i >= files.length){
         loading = false;
