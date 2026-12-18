@@ -91,7 +91,7 @@
   });
 
   /* ---------- 时间轴组件 ---------- */
-  var POS = { 4: [9, 36.3, 63.7, 91], 5: [8, 29, 50, 71, 92], 6: [6, 23.6, 41.2, 58.8, 76.4, 94] };
+  var POS = { 4: [9, 36.3, 63.7, 91], 5: [8, 29, 50, 71, 92], 6: [6, 23.6, 41.2, 58.8, 76.4, 94], 7: [6, 20.8, 35.7, 50.5, 65.3, 80.2, 95] };
   function createTimeline(id, key, opts){
     opts = opts || {};
     var data = D.TIMELINES[key];
@@ -274,7 +274,7 @@
       var dotsBox = root.querySelector('.car-dots'), badgeEl = root.querySelector('.car-badge');
       dotsBox.innerHTML = dotHtml;
       var dots = [].slice.call(dotsBox.children);
-      badgeEl.textContent = cfg.badge;
+      if (cfg.badge){ badgeEl.textContent = cfg.badge; } else { badgeEl.style.display = 'none'; }
       var st = { cur: 0, img: 0, locked: !!cfg.locked, paused: false, loopOn: false, firstPass: false,
         timer: null, subTimer: null, pauseTimer: null };
       root.classList.toggle('locked', st.locked);
@@ -304,7 +304,7 @@
         for (var k = 0; k < slides.length; k++){
           slides[k].el.classList.toggle('on', slides[k].g === g && slides[k].i === i);
         }
-        capEl.textContent = grp.cap;
+        capEl.textContent = (grp.caps && grp.caps[i]) || grp.cap;
         idxEl.textContent = (grp.imgs.length > 1 ? '图 ' + (i + 1) + '/' + grp.imgs.length + '　' : '') + (g + 1) + ' / ' + n;
         for (var d = 0; d < dots.length; d++){
           dots[d].classList.toggle('on', d === g);
@@ -552,7 +552,7 @@
       ctx.fillText('岁月尘埃 · 拖动擦净', LW / 2, LH / 2 - 16);
       ctx.font = '24px "KaiTi","STKaiti",serif';
       ctx.fillStyle = 'rgba(86,58,36,.45)';
-      ctx.fillText('九十年校名沿革藏在尘埃之下', LW / 2, LH / 2 + 32);
+      ctx.fillText('九十二年校名沿革藏在尘埃之下', LW / 2, LH / 2 + 32);
       ctx.restore();
       dustState.cells = [];
       for (var k = 0; k < GX * GY; k++) dustState.cells.push(false);
@@ -623,7 +623,7 @@
     var seal = $('seal');
     seal.classList.remove('stamped'); void seal.offsetWidth;
     $('sealTxt').textContent = '轻触盖印';
-    TL.p8.setHint('轻触印章 · 点亮六年成绩');
+    TL.p8.setHint('轻触印章 · 点亮七年成绩');
   }
   (function(){
     var seal = $('seal'), sealTxt = $('sealTxt');
@@ -772,7 +772,7 @@
       $('p8').classList.remove('sealed');
       TL.p8.lock(true);
       CAR.p8.enter();
-      TL.p8.setHint('轻触印章 · 点亮六年成绩');
+      TL.p8.setHint('轻触印章 · 点亮七年成绩');
     } else if (n === 9){
       replayP9();
     }
