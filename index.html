@@ -4,25 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="format-detection" content="telephone=no">
 <title>校史里的强国印记 · 南京科技职业学院校史 H5</title>
 <meta name="theme-color" content="#241512">
 <meta name="description" content="以侯德榜为主线的南京科技职业学院校史 H5：序厅寻根、寒门立志、归国破壁、酸碱并进、弦歌不辍、追求卓越。">
 <link rel="icon" href="data:,">
-<link rel="preload" as="image" href="assets/img/cover.jpg" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/main.css?v=20261218b">
-<link rel="stylesheet" href="assets/css/sandbox.css?v=20261218a">
+<link rel="preload" as="image" href="assets/img/cover.webp" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/main.css?v=20261219c">
+<link rel="stylesheet" href="assets/css/sandbox.css?v=20261219a">
+<style>
+/* 开屏加载动画期间隐藏 #stage，并冻结封面入场动画，等加载层淡出时再一起开始 */
+html.boot #stage{visibility:hidden}
+html.boot #p1 .bg,html.boot #p1 .cover-head,html.boot #p1 #btnStart{animation-play-state:paused}
+</style>
 </head>
-<body>
+<body class="boot">
+<!-- 开屏加载动画：纯 CSS，相片逐张渐显堆叠 → 整叠淡出；app.js 的 boot() 会在 2.6s 后移除本层并显示 #stage。
+     ?p= 直达某页时由页首内联脚本立即隐藏，供核对/分享链接使用 -->
+<div id="preload" role="status" aria-label="加载中">
+  <div class="pl-cards">
+    <i class="pl-card" style="--r:-12deg;--x:-150px;--y:10px;--d:.1s"><img src="assets/img/slides/p3g0a.webp" alt=""></i>
+    <i class="pl-card" style="--r:12deg;--x:150px;--y:10px;--d:.3s"><img src="assets/img/slides/p4g1a.webp" alt=""></i>
+    <i class="pl-card" style="--r:-6deg;--x:-62px;--y:-26px;--d:.5s"><img src="assets/img/slides/p5g1a.webp" alt=""></i>
+    <i class="pl-card" style="--r:6deg;--x:62px;--y:-26px;--d:.7s"><img src="assets/img/slides/p7g0a.webp" alt=""></i>
+    <i class="pl-card" style="--r:0deg;--x:0;--y:0;--d:.9s"><img src="assets/img/slides/p8g0a.webp" alt=""></i>
+  </div>
+  <div class="pl-cap">
+    <span class="pl-cap-cn">事迹呈现中</span><span class="pl-cap-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
+  </div>
+  <div class="pl-bar"><i></i></div>
+  <div class="pl-foot">校史里的强国印记</div>
+</div>
+<script>
+(function(){
+  var pl = document.getElementById('preload');
+  if (!pl) return;
+  if (/[?&]p=[2-9]/.test(location.search)){
+    pl.className = 'off';
+    document.documentElement.classList.remove('boot');
+    document.body.classList.remove('boot');
+  }
+})();
+</script>
 <div id="stage">
   <canvas id="dust" aria-hidden="true"></canvas>
   <button id="musicBtn" type="button" aria-label="背景音乐开关" aria-pressed="false"><span class="note">♪</span><span class="bars"><i></i><i></i><i></i></span></button>
   <div id="musicTip">轻触开启配乐</div>
-  <audio id="bgm" loop preload="none" src="assets/bgm.mp3"></audio>
+  <audio id="bgm" loop preload="none" src="assets/bgm.mp3?v=20261219a"></audio>
 
   <!-- 1 封面 -->
   <section class="page active" id="p1">
-    <img class="bg" src="assets/img/cover.jpg" alt="校史馆题词墙" fetchpriority="high">
+    <picture>
+      <source srcset="assets/img/cover.webp" type="image/webp">
+      <img class="bg" id="coverImg" src="assets/img/cover.jpg" alt="校史馆题词墙" fetchpriority="high" decoding="sync">
+    </picture>
     <div class="cover-shade"></div>
     <div class="fx"><i class="f1"></i><i class="f2"></i></div>
     <div class="cover-frame"><i class="cf-tl"></i><i class="cf-tr"></i><i class="cf-bl"></i><i class="cf-br"></i></div>
@@ -53,6 +89,7 @@
     <img class="el node" data-src="assets/ui/node_6.webp?v=20261218c" style="left:125px;top:988px;width:500px" onclick="go(8)" alt="追求卓越" decoding="async">
     <div class="hintbar" style="top:1128px"><span class="hint">轻触站点进入 · 上下滑动切换</span></div>
     <button id="btnAtlas" type="button" onclick="openAtlas()">进入 3D 校史沙盘 ▸</button>
+    <div id="atlasLoad" aria-live="polite"><span id="atlasLoadTxt">正在加载 3D 校史沙盘…</span><i class="atlas-bar"><b id="atlasLoadBar"></b></i><em id="atlasLoadPct">0%</em></div>
     <img class="el" data-src="assets/ui/btn_top.webp" style="left:268px;top:1248px;width:214px;height:70px" onclick="go(1)" alt="回到封面" decoding="async">
   </section>
 
@@ -326,7 +363,14 @@
         <div class="sb-card-res" id="sbCardRes"><b>史实 / 意义</b><p id="sbCardResTxt"></p></div>
         <div class="sb-card-sig" id="sbCardSig"></div>
       </div>
-
+      <div class="sb-loading" id="sbLoading">
+        <div class="sb-loading-in">
+          <i class="sb-spin"></i>
+          <b>正在构建 3D 校史沙盘</b>
+          <p>首次进入需要加载地形与路线数据</p>
+        </div>
+      </div>
+      <button class="sb-chapter" id="sbChapter" type="button" aria-label="下一事件">下一事件 ▾</button>
       <!-- 底部播放条 -->
       <footer class="sb-dock">
         <button class="sb-play" id="sbPlay" type="button" aria-label="播放或暂停">▶</button>
@@ -455,33 +499,47 @@
   </div>
 </div>
 
-<script src="assets/js/school-data.js?v=20261218d"></script>
-<script src="assets/js/route-detail.js?v=20261218c"></script>
-<script src="assets/js/app.js?v=20261218d"></script>
-<!-- 3D 沙盘资源约 750KB，首次点击“进入 3D 校史沙盘”时再按需加载，缩短微信内首屏时间 -->
+<script src="assets/js/school-data.js?v=20261219a"></script>
+<script src="assets/js/route-detail.js?v=20261219a"></script>
+<script src="assets/js/app.js?v=20261219b"></script>
+<!-- 3D 沙盘资源约 750KB，首次点击“进入 3D 校史沙盘”时才按需加载，缩短微信内首屏时间。
+     加载期间显示文字 + 进度条，避免用户以为点了没反应 -->
 <script>
 (function(){
-  var loading = false;
+  var loading = false, files = [
+    { url: 'assets/vendor/three.min.js?v=20261219a', name: '渲染引擎' },
+    { url: 'assets/js/china-geo.js?v=20261217a', name: '中国地形数据' },
+    { url: 'assets/js/sandbox3d.js?v=20261219a', name: '沙盘场景' }
+  ];
+  function report(done, total, label){
+    if (window.__atlasProgress) window.__atlasProgress(done, total, label);
+  }
   window.openAtlas = function(){
     if (window.__atlasOpen && window.THREE){ window.__atlasOpen(); return; }
     if (loading) return;
     loading = true;
     var btn = document.getElementById('btnAtlas');
-    if (btn){ btn.setAttribute('data-txt', btn.textContent); btn.textContent = '正在加载 3D 沙盘…'; }
-    var files = ['assets/vendor/three.min.js', 'assets/js/china-geo.js?v=20261217a', 'assets/js/sandbox3d.js?v=20261218e'];
+    var total = files.length;
+    if (btn) btn.classList.add('loading');
+    report(0, total, '正在加载 3D 校史沙盘…');
     (function next(i){
-      if (i >= files.length){
+      if (i >= total){
         loading = false;
-        if (btn) btn.textContent = btn.getAttribute('data-txt') || '进入 3D 校史沙盘 ▸';
-        if (window.__atlasOpen) window.__atlasOpen();
+        report(total, total, '正在构建 3D 沙盘…');
+        setTimeout(function(){
+          if (window.__atlasLoadEnd) window.__atlasLoadEnd();
+          if (window.__atlasOpen) window.__atlasOpen();
+        }, 30);
         return;
       }
+      report(i, total, '正在加载 ' + files[i].name + '…');
       var s = document.createElement('script');
-      s.src = files[i];
+      s.src = files[i].url;
       s.onload = function(){ next(i + 1); };
       s.onerror = function(){
         loading = false;
-        if (btn){ btn.textContent = btn.getAttribute('data-txt') || '进入 3D 校史沙盘 ▸'; }
+        if (window.__atlasLoadFail) window.__atlasLoadFail();
+        else if (btn) btn.classList.remove('loading');
       };
       document.body.appendChild(s);
     })(0);

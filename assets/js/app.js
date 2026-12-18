@@ -85,8 +85,14 @@
       if (im.classList.contains('crop')) fitCrop(im);
     });
   }
+  /* 轮播图不在 data-src 里，由 CAR.show() 按当前组单独加载：进页只取当前组，其余组空闲后再预热 */
+  function warmPage(n){
+    var car = window.CAR && window.CAR['p' + n];
+    if (car && car.warm) car.warm();
+  }
   loadPage(2);
-  Array.prototype.forEach.call(document.querySelectorAll('img[src]'), function(im){
+  /* 只接管 #stage 里的内容图；开屏加载动画的相片（#preload）不参与重试逻辑 */
+  Array.prototype.forEach.call(document.querySelectorAll('#stage img[src]'), function(im){
     if (!im.__baseSrc && !im.getAttribute('data-src')) setImgSrc(im, im.getAttribute('src'));
   });
 
@@ -161,6 +167,29 @@
     });
     return { el: el, pos: pos, nodes: nodes, reset: reset, lock: lock, play: play, select: select, sync: sync,
       setHint: setHint, stop: clearTimer, isLocked: function(){ return st.locked; } };
+  }
+
+  /* ---------- 图片加载优先级：当前页、当前组先取，其余空闲时再预热 ---------- */
+  var pendingIds = {}, pendingTimeout = null;
+  var taskId = 0, idle;
+  function flushPending(){
+    pendingTimeout = null;
+    var list = [];
+    for (var id in pendingIds){ if (pendingIds[id]) list.push(pendingIds[id]); }
+    pendingIds = {};
+    list.sort(function(a, b){ return (a.prio || 9) - (b.prio || 9); });
+    for (var i = 0; i < list.length; i++) list[i].run();
+  }
+  function scheduleTask(prio, run){
+    if (typeof idle === 'undefined'){
+      idle = window.requestIdleCallback ? window.requestIdleCallback.bind(window) : function(fn){ return setTimeout(fn, 250); };
+    }
+    var id = ++taskId;
+    pendingIds[id] = { prio: prio, run: run };
+    var fire = function(){ if (pendingIds[id]) flushPending(); };
+    if (prio <= 2) fire();
+    else idle(fire, { timeout: 900 });
+    if (!pendingTimeout) pendingTimeout = setTimeout(flushPending, 350);
   }
 
   var TL = {};
@@ -276,7 +305,7 @@
       var dots = [].slice.call(dotsBox.children);
       if (cfg.badge){ badgeEl.textContent = cfg.badge; } else { badgeEl.style.display = 'none'; }
       var st = { cur: 0, img: 0, locked: !!cfg.locked, paused: false, loopOn: false, firstPass: false,
-        timer: null, subTimer: null, pauseTimer: null };
+        timer: null, subTimer: null, pauseTimer: null, _warmStop: null };
       root.classList.toggle('locked', st.locked);
 
       function isActive(){ return page.classList.contains('active'); }
@@ -295,11 +324,35 @@
           }
         }
       }
+      /* 空闲时预热其余图组：一次只取一张，不跟当前组抢带宽 */
+      function warm(){
+        var q = [];
+        for (var kk = 0; kk < slides.length; kk++){
+          var ss = slides[kk];
+          if (ss.g !== st.cur && ss.img.getAttribute('data-src')) q.push(ss);
+        }
+        if (!q.length) return;
+        var stalled = false, qi = 0;
+        st._warmStop = function(){ stalled = true; };
+        (function next(){
+          if (stalled || qi >= q.length || !isActive()) return;
+          scheduleTask(3, function(){
+            if (stalled || !isActive()) return;
+            var s = q[qi++], url = s.img.getAttribute('data-src');
+            if (!url){ next(); return; }
+            s.img.removeAttribute('data-src');
+            setImgSrc(s.img, url);
+            setTimeout(next, 180);
+          });
+        })();
+      }
       function show(g, i, fromUser){
         g = ((g % n) + n) % n;
         var grp = cfg.groups[g];
         if (i == null || i >= grp.imgs.length) i = 0;
         st.cur = g; st.img = i;
+        /* 当前组图片必须在切换前取下来：用最高优先级，不等空闲 */
+        if (st._warmStop) st._warmStop();
         ensureLoaded(g);
         for (var k = 0; k < slides.length; k++){
           slides[k].el.classList.toggle('on', slides[k].g === g && slides[k].i === i);
@@ -365,6 +418,7 @@
       }
       function leave(){
         clearLoop(); clearPauseTimer();
+        if (st._warmStop) st._warmStop();
         st.paused = false; st.loopOn = false; st.firstPass = false;
         show(0, 0, false);
       }
@@ -435,7 +489,7 @@
       frame.addEventListener('touchcancel', function(){ sw.on = false; }, { passive: true });
 
       return { key: key, cfg: cfg, n: n, show: show, go: go, enter: enter, leave: leave, lock: lock,
-        startLoop: startLoop, pause: pause, resume: resume, step: step,
+        startLoop: startLoop, pause: pause, resume: resume, step: step, warm: warm,
         cur: function(){ return st.cur; }, isLocked: function(){ return st.locked; } };
     }
     CAR.p3 = build('p3', {
@@ -732,6 +786,7 @@
   function deactivate(n){
     var c = CAR['p' + n]; if (c) c.leave();
     [TL.p3, TL.p4, TL.p5, TL.p7, TL.p8, TL.p9].forEach(function(t){ t.reset(); });
+    stopDust(); clearDust();
   }
   function activate(n){
     if (n === 1){
@@ -776,10 +831,11 @@
     } else if (n === 9){
       replayP9();
     }
-    initParts();
+    /* 翻页过渡结束后再启动粒子，把 rAF 让给页面切换动画 */
+    setTimeout(function(){ if (cur === n) startDust(); }, 420);
   }
   function go(n){
-    if (n < 1 || n > 9 || n === cur) return;
+    if (window.__plLock || n < 1 || n > 9 || n === cur) return;
     loadPage(n);
     if (window.closePop) closePop();
     if (window.closeRoute) closeRoute();
@@ -789,6 +845,7 @@
     cur = n;
     activate(n);
     retryBrokenImgs($('p' + n));
+    warmPage(n);
   }
   window.go = go;
   window.showRoute = function(key){
@@ -809,7 +866,7 @@
   /* ---------- 触摸上下滑翻页 ---------- */
   var g = { active: false, x: 0, y: 0 };
   stage.addEventListener('touchstart', function(e){
-    if (e.touches.length !== 1 || $('modal').classList.contains('on') || $('atlas').classList.contains('on') ||
+    if (window.__plLock || e.touches.length !== 1 || $('modal').classList.contains('on') || $('atlas').classList.contains('on') ||
         (window.isRouteOpen && window.isRouteOpen()) || (e.target.closest && e.target.closest('.grab'))){
       g.active = false; return;
     }
@@ -837,39 +894,70 @@
   }
 
   /* ---------- 氛围粒子 ---------- */
+  /* 粒子层是虚焦光点，用 250×445 的低分辨率画布再拉伸，减少重绘像素。
+     粒子只在页面静止且页面可见时跑；翻页/切后台/打开 3D 沙盘时停掉 rAF，不再让一个 60fps 循环常驻 */
   var dust = $('dust'), dctx = dust.getContext('2d');
-  /* 粒子层是虚焦光点，用 250×445 的低分辨率画布再拉伸，减少重绘像素 */
   var DW = 250, DH = 445;
   dust.width = DW; dust.height = DH;
-  var parts = [];
+  var parts = [], dustRaf = 0, dustLast = 0, dustT = 0;
   function initParts(){
     parts = [];
-    for (var i = 0; i < 16; i++){
+    for (var i = 0; i < 14; i++){
       parts.push({ x: Math.random() * DW, y: Math.random() * DH, r: 0.55 + Math.random() * 1.05,
         sp: 0.12 + Math.random() * 0.24, ph: Math.random() * 6.283, a: 0.18 + Math.random() * 0.34 });
     }
   }
-  (function dustLoop(){
-    if (reduceMotion) return;
-    var last = 0;
-    function frame(now){
-      requestAnimationFrame(frame);
-      if (document.hidden || $('atlas').classList.contains('on') || now - last < 100) return;
-      last = now;
-      var t = now * 0.001;
-      dctx.clearRect(0, 0, DW, DH);
-      for (var i = 0; i < parts.length; i++){
-        var p = parts[i];
-        p.y -= p.sp * 0.5; p.x += Math.sin(t * 0.7 + p.ph) * 0.28 + 0.03;
-        if (p.y < -6) { p.y = DH + 6; p.x = Math.random() * DW; }
-        if (p.x > DW + 6) p.x = -6;
-        var fl = 0.55 + 0.45 * Math.sin(t * 2.4 + p.ph);
-        dctx.fillStyle = 'rgba(255,' + (190 + Math.round(35 * fl)) + ',130,' + (p.a * fl).toFixed(2) + ')';
-        dctx.beginPath(); dctx.arc(p.x, p.y, p.r, 0, 6.283); dctx.fill();
-      }
+  function dustFrame(now){
+    dustRaf = 0;
+    if (reduceMotion || document.hidden || $('atlas').classList.contains('on')) return;
+    /* 30fps 足够：粒子是缓慢上浮的虚焦光点 */
+    if (now - dustLast < 33){ dustRaf = requestAnimationFrame(dustFrame); return; }
+    var dt = Math.min(0.05, (now - dustLast) / 1000); dustLast = now; dustT += dt;
+    dctx.clearRect(0, 0, DW, DH);
+    for (var i = 0; i < parts.length; i++){
+      var p = parts[i];
+      p.y -= p.sp * dt * 14; p.x += (Math.sin(dustT * 0.7 + p.ph) * 0.28 + 0.03) * dt * 30;
+      if (p.y < -6) { p.y = DH + 6; p.x = Math.random() * DW; }
+      if (p.x > DW + 6) p.x = -6;
+      var fl = 0.55 + 0.45 * Math.sin(dustT * 2.4 + p.ph);
+      dctx.fillStyle = 'rgba(255,' + (190 + Math.round(35 * fl)) + ',130,' + (p.a * fl).toFixed(2) + ')';
+      dctx.beginPath(); dctx.arc(p.x, p.y, p.r, 0, 6.283); dctx.fill();
     }
-    requestAnimationFrame(frame);
-  })();
+    dustRaf = requestAnimationFrame(dustFrame);
+  }
+  function startDust(){
+    if (reduceMotion || dustRaf || document.hidden || $('atlas').classList.contains('on')) return;
+    if (!parts.length) initParts();
+    dustLast = performance.now();
+    dustRaf = requestAnimationFrame(dustFrame);
+  }
+  function stopDust(){
+    if (dustRaf){ cancelAnimationFrame(dustRaf); dustRaf = 0; }
+  }
+  /* 切到别的页面/后台时先把画布清空，避免残留一帧旧页面的粒子叠到新页面上 */
+  function clearDust(){ if (dctx) dctx.clearRect(0, 0, DW, DH); }
+  window.__dustStop = function(){ stopDust(); clearDust(); };
+  window.__dustStart = function(){ startDust(); };
+
+  /* ---------- 3D 沙盘入口加载进度（与 index.html 的按需加载脚本配合） ---------- */
+  var atlasBtn = $('btnAtlas'), atlasLoad = $('atlasLoad'), atlasBar = $('atlasLoadBar'), atlasTxt = $('atlasLoadTxt'), atlasPct = $('atlasLoadPct');
+  window.__atlasProgress = function(done, total, label){
+    if (atlasLoad && !atlasLoad.classList.contains('on')) atlasLoad.classList.add('on');
+    if (atlasBtn) atlasBtn.classList.add('loading');
+    var p = total ? Math.max(0, Math.min(100, Math.round(done / total * 100))) : 0;
+    if (atlasBar) atlasBar.style.width = p + '%';
+    if (atlasPct) atlasPct.textContent = p + '%';
+    if (label && atlasTxt) atlasTxt.textContent = label;
+  };
+  window.__atlasLoadEnd = function(){
+    if (atlasLoad) atlasLoad.classList.remove('on');
+    if (atlasBtn) atlasBtn.classList.remove('loading');
+  };
+  window.__atlasLoadFail = function(){
+    window.__atlasLoadEnd();
+    var p2 = $('p2'); if (p2) p2.classList.add('loaded');
+    if (atlasBtn){ atlasBtn.textContent = '3D 沙盘加载失败 · 点击重试'; }
+  };
 
   /* ---------- 背景音乐 ---------- */
   var bgm = $('bgm'), mBtn = $('musicBtn'), mTip = $('musicTip');
@@ -911,35 +999,22 @@
     if (musicOn) hideMusicTip();
   }, { passive: true });
   document.addEventListener('visibilitychange', function(){
-    if (document.hidden){ if (musicOn) bgm.pause(); if (window.__carPause) window.__carPause(); }
+    if (document.hidden){ if (musicOn) bgm.pause(); if (window.__carPause) window.__carPause(); stopDust(); }
     else {
       if (musicOn){ var pr = bgm.play(); if (pr && pr.catch) pr.catch(function(){}); }
       if (window.__carResume) window.__carResume();
       if (cur) retryBrokenImgs($('p' + cur));
+      if (!$('atlas').classList.contains('on')) startDust();
     }
   });
   setTimeout(hideMusicTip, 7000);
 
   /* ---------- 首屏预加载与 ?p= 预览 ---------- */
-  function preloadDecode(n){
-    var imgs = document.querySelectorAll('#p' + n + ' img');
-    for (var k = 0; k < imgs.length; k++){
-      var im = imgs[k];
-      if (im.decode){
-        try { var pr = im.decode(); if (pr && pr['catch']) pr['catch'](function(){}); } catch (e) {}
-      }
-    }
-  }
   window.addEventListener('load', function(){
-    var rest = [3, 4, 5, 6, 7, 8, 9], i = 0;
-    var idle = window.requestIdleCallback || function(fn){ return setTimeout(fn, 120); };
-    (function next(){
-      if (i >= rest.length) return;
-      var n = rest[i++];
-      loadPage(n);
-      preloadDecode(n);
-      idle(next, { timeout: 900 });
-    })();
+    /* 首屏之后空闲时只预热「当前页」的其余图组，不主动去拉后面 7 个节点的照片：
+       手机 4G/弱网下那 30 多张图会同时排队抢带宽，越翻越卡。翻到哪页，哪页再按组取图 */
+    var idle = window.requestIdleCallback || function(fn){ return setTimeout(fn, 300); };
+    idle(function(){ warmPage(cur); }, { timeout: 1200 });
   });
   (function boot(){
     var q = new URLSearchParams(location.search);
@@ -956,5 +1031,27 @@
       var key = 'p' + cur;
       if (window.__showRoute) window.__showRoute(key);
     }
+  })();
+
+  /* 开屏加载动画：2.6s 后淡出并移除加载层，同时取消 #stage 隐藏（封面入场动画从那一刻开始）。
+     直达页 ?p=N 已由内联脚本关掉开屏（preload 带 .off），这里直接移除，不等动画。 */
+  (function preloadOut(){
+    var pl = document.getElementById('preload');
+    if (!pl) return;
+    if (pl.classList.contains('off')){
+      if (pl.parentNode) pl.parentNode.removeChild(pl);
+      return;
+    }
+    window.__plLock = true;
+    document.addEventListener('keydown', function(e){
+      if (window.__plLock){ e.stopImmediatePropagation(); e.preventDefault(); }
+    }, true);
+    setTimeout(function(){
+      document.documentElement.classList.remove('boot');
+      document.body.classList.remove('boot');
+      pl.classList.add('off');
+      window.__plLock = false;
+      setTimeout(function(){ if (pl.parentNode) pl.parentNode.removeChild(pl); }, 700);
+    }, 2600);
   })();
 })();

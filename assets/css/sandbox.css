@@ -187,6 +187,24 @@
 .sb-fallback{position:absolute;inset:0;z-index:90;display:none;align-items:center;justify-content:center;text-align:center;padding:60px;
   background:#070d16;font-family:var(--serif);font-size:24px;color:var(--gold);letter-spacing:2px}
 .sb-fallback.on{display:flex}
+/* 首次进入：WebGL 场景构建期间的全屏加载提示，避免看似卡死 */
+.sb-loading{position:absolute;inset:0;z-index:85;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(at 50% 42%,#0c1a28,#05090f 70%);opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .4s ease,visibility 0s .4s}
+.sb-loading.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease,visibility 0s 0s}
+.sb-loading-in{text-align:center}
+.sb-spin{display:block;width:52px;height:52px;margin:0 auto 26px;border-radius:50%;
+  border:3px solid rgba(216,198,152,.18);border-top-color:var(--gold-bright);animation:sbSpin 1s linear infinite}
+.sb-loading b{display:block;font-family:var(--serif);font-size:26px;font-weight:700;letter-spacing:5px;color:var(--gold-bright)}
+.sb-loading p{margin:10px 0 0;font-size:14px;letter-spacing:2px;color:var(--muted)}
+@keyframes sbSpin{to{transform:rotate(360deg)}}
+/* 逐幕巡礼：静默浏览时在事件卡位置保留一个「下一事件」按钮，方便手机用户手动推进 */
+.sb-chapter{position:absolute;left:50%;bottom:142px;z-index:22;transform:translateX(-50%);height:46px;padding:0 30px;border-radius:23px;
+  border:1px solid rgba(245,197,66,.6);background:rgba(10,16,26,.84);color:var(--gold-bright);
+  font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:3px;cursor:pointer;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s ease,visibility 0s .25s}
+.sb-chapter.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s ease,visibility 0s 0s}
+.sb-chapter:active{transform:translateX(-50%) scale(.95)}
 
 @keyframes sbBlink{0%,100%{opacity:1}50%{opacity:.3}}
 /* 只做 opacity 呼吸，避免每帧重绘大面积 box-shadow */

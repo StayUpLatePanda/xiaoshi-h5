@@ -244,6 +244,9 @@
   function showCard(show){
     state.cardOpen = show;
     $('sbCard').classList.toggle('show', show);
+    /* 静默浏览收起事件卡后，在卡片位置保留「下一事件」按钮，手机端无需等自动播放 */
+    var ch = $('sbChapter');
+    if (ch) ch.classList.toggle('on', state.open && state.started && !show && state.cur < EVENTS.length - 1);
   }
   var _lastFrac = -1;
   function renderTimeline(){
@@ -309,6 +312,8 @@
       if (state.t >= T1 - 0.001){ state.t = T0; state.cur = 0; state.silentT = 0; updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); fxEvent(0); flyToEvent(EVENTS[0]); showCard(!state.silent); }
       state.started = true;
     }
+    var ch = $('sbChapter');
+    if (ch) ch.classList.toggle('on', state.open && state.started && !state.cardOpen && state.cur < EVENTS.length - 1);
   }
   function filterList(f){
     state.filter = f;
@@ -1040,12 +1045,15 @@
         renderTimeline(); return;
       }
       var nxt = EVENTS[state.cur + 1];
-      var dwell = (state.silent ? 3.0 : 4.5) * 2.5 / (state.speed || 2.5);
-      var dur = clamp(dwell, 0.8, 16);
+      /* 静默浏览：每幕约 5 秒（略放慢，否则用户来不及看清地图），并用底部「下一事件」按钮随时手动推进 */
+      var dwell0 = (state.silent ? 3.0 : 4.5) * 2.5 / (state.speed || 2.5);
+      var dur = clamp(dwell0, 0.8, 16);
       state.silentT = (state.silentT || 0) + dt;
       var kk = clamp(state.silentT / dur, 0, 1);
       state.t = lerp(EVENTS[state.cur].y, nxt.y, kk);
-      updateHUDTime();
+      /* 时间轴每帧都要走，但年份文字没必要每帧写 DOM，四舍五入到整数年再更新 */
+      var yy = Math.round(state.t);
+      if (yy !== state._lastYY){ state._lastYY = yy; updateHUDTime(); }
       if (kk >= 1){
         state.cur++;
         state.silentT = 0;
@@ -1111,14 +1119,17 @@
     }
   }
   var lastNow = 0;
-  /* 自适应分辨率：连续 80 帧平均超过 30ms 就自动降一档像素比，弱机也能保持流畅 */
-  var _pr = Math.min(window.devicePixelRatio || 1, 1.5), _acc = 0, _cnt = 0, _pnow = 0;
+  /* 自适应分辨率：连续 80 帧平均超过 30ms 就自动降一档像素比，弱机也能保持流畅；
+     同时把帧率封顶在 30fps（沙盘镜头缓慢移动，30fps 足够，发热与掉电都能明显下降） */
+  var _pr = Math.min(window.devicePixelRatio || 1, 1.5), _acc = 0, _cnt = 0, _lastDraw = 0;
   function loop(now){
     requestAnimationFrame(loop);
-    if (!state.open || state.fallback) { lastNow = now; _pnow = now; _acc = 0; _cnt = 0; return; }
-    var dt = (now - lastNow) / 1000;
-    var raw = now - lastNow;
+    if (!state.open || state.fallback) { lastNow = 0; _lastDraw = 0; _acc = 0; _cnt = 0; return; }
+    if (now - _lastDraw < 31) return;
+    var raw = _lastDraw ? now - _lastDraw : 16;
+    var dt = raw / 1000;
     if (!(dt > 0) || dt > 0.08) dt = 0.016;
+    _lastDraw = now;
     lastNow = now;
     var sec = now / 1000;
     tickTimeline(dt);
@@ -1134,9 +1145,10 @@
       renderer.render(scene, camera);
       if (raw > 0 && raw < 250){
         _acc += raw; _cnt++;
-        if (_cnt >= 80){
+        if (_cnt >= 40){
           var avg = _acc / _cnt; _acc = 0; _cnt = 0;
-          if (avg > 30 && _pr > 0.76){
+          /* 30fps 封顶后正常帧间隔约 33ms，超过 44ms 说明真的渲染不过来 */
+          if (avg > 44 && _pr > 0.76){
             _pr = Math.max(0.75, _pr - 0.25);
             renderer.setPixelRatio(_pr);
             renderer.setSize(VW, VH, false);
@@ -1181,6 +1193,7 @@
     $('sbNext').addEventListener('click', function(){ if (!state.started) startTour(true); nextEvent(); });
     $('sbCardNext').addEventListener('click', function(){ nextEvent(); });
     $('sbCardClose').addEventListener('click', function(){ showCard(false); });
+    $('sbChapter').addEventListener('click', function(){ nextEvent(); });
     $('sbChronBtn').addEventListener('click', function(){ if ($('sbChron').classList.contains('open')) closeDrawers(); else openDrawer($('sbChron')); });
     $('sbCfgBtn').addEventListener('click', function(){ if ($('sbCfg').classList.contains('open')) closeDrawers(); else openDrawer($('sbCfg')); });
     $('sbChronClose').addEventListener('click', closeDrawers);
@@ -1291,12 +1304,16 @@
   }
 
   var uiBound = false;
+  function setIntroBusy(b){
+    $('sbIntro').setAttribute('aria-busy', b ? 'true' : 'false');
+  }
   function openAtlas(){
     state.open = true;
     $('atlas').classList.add('on');
     $('atlas').setAttribute('aria-hidden', 'false');
     $('stage').classList.add('sb-open');
     if (window.__carPause) window.__carPause();
+    if (window.__dustStop) window.__dustStop();
     if (!uiBound){
       uiBound = true;
       buildList(); buildTicks(); bindUI();
@@ -1305,26 +1322,42 @@
     }
     if (!state.inited){
       state.inited = true;
-      try {
-        init3D();
-      } catch (err){
-        state.fallback = true;
-        $('sbFallback').classList.add('on');
-        return;
-      }
-      state.started = false;
-      $('sbIntro').classList.remove('hide');
+      /* 首次进入：先亮出全屏“正在构建”提示，把主线程让出来一帧，再同步建地形/省界/路线，
+         用户看到的是明确的加载提示而不是卡死 */
+      $('sbLoading').classList.add('on');
+      setIntroBusy(true);
+      var boot = function(){
+        try {
+          init3D();
+        } catch (err){
+          state.fallback = true;
+          $('sbFallback').classList.add('on');
+          $('sbLoading').classList.remove('on');
+          setIntroBusy(false);
+          return;
+        }
+        state.started = false;
+        $('sbLoading').classList.remove('on');
+        setIntroBusy(false);
+        $('sbIntro').classList.remove('hide');
+      };
+      if (window.requestAnimationFrame) requestAnimationFrame(function(){ setTimeout(boot, 40); });
+      else setTimeout(boot, 60);
+      lastNow = 0; _lastDraw = 0;
+      return;
     }
-    lastNow = 0;
+    lastNow = 0; _lastDraw = 0;
   }
   function closeAtlas(){
     state.open = false;
     setPlaying(false);
     closeDrawers();
+    var ch = $('sbChapter'); if (ch) ch.classList.remove('on');
     $('atlas').classList.remove('on');
     $('atlas').setAttribute('aria-hidden', 'true');
     $('stage').classList.remove('sb-open');
     if (window.__carResume) window.__carResume();
+    if (window.__dustStart) window.__dustStart();
   }
   window.__atlasOpen = openAtlas;
   window.openAtlas = openAtlas;

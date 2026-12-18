@@ -1,12 +1,19 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{width:100%;height:100%;overflow:hidden;background:#170d0a;overscroll-behavior:none;touch-action:manipulation;
-  font-family:"Songti SC","SimSun","STSong",serif}
+html,body{width:100%;height:100%;overflow:hidden;background:#1B0B08;overscroll-behavior:none;touch-action:manipulation;
+  font-family:"Songti SC","SimSun","STSong",serif;-webkit-text-size-adjust:100%}
 #stage{position:absolute;left:50%;top:50%;width:750px;height:1334px;transform-origin:50% 50%;
-  background:#2a150f;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  background:#1B0B08;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+/* 封面首屏：#p1 走 .page / .page.active 的显隐规则，切走时必须隐藏，否则会叠在后续页面上 */
+#p1 .bg{animation:coverIn 1s ease backwards}
+@keyframes coverIn{from{opacity:0}to{opacity:1}}
+#p1 .cover-head{opacity:1;transform:none;animation:coverHeadIn .9s cubic-bezier(.2,.75,.3,1) .12s both}
+@keyframes coverHeadIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+#p1 #btnStart{opacity:1;transform:none;animation:startIn .6s cubic-bezier(.2,1.4,.4,1) .35s both, breathe 3.4s ease-in-out 1.3s 3}
+@keyframes startIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 .page{position:absolute;inset:0;opacity:0;transform:translateY(26px);pointer-events:none;visibility:hidden;
   transition:opacity .42s ease,transform .42s ease,visibility 0s .42s}
 .page.active{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .42s ease,transform .42s ease,visibility 0s 0s}
-/* 非当前页暂停全部循环动画，避免后台持续合成占用 GPU */
+/* 非当前页暂停全部循环动画，避免后台持续合成占用 GPU（只作用于循环动画，不影响封面入场关键帧） */
 .page:not(.active) *{animation-play-state:paused!important}
 /* 3D 沙盘打开时彻底隐藏底下的页面与粒子画布，避免和 WebGL 抢 GPU */
 #stage.sb-open .page{visibility:hidden!important}
@@ -16,6 +23,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:#170d0a;overscroll-b
 .el:active{transform:scale(.97);filter:brightness(.94)}
 .el-static{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 img{-webkit-user-drag:none}
+/* 页面切换时：旧页面在 0.42s 过渡期间仍会参与合成，但不拦截触摸，否则翻页会“卡一下” */
+.page:not(.active){pointer-events:none!important}
 
 /* 氛围层 */
 .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1;
@@ -76,9 +85,7 @@ img{-webkit-user-drag:none}
 .cover-frame .cf-tr{right:-1px;top:-1px;border-left:0;border-bottom:0}
 .cover-frame .cf-bl{left:-1px;bottom:-1px;border-right:0;border-top:0}
 .cover-frame .cf-br{right:-1px;bottom:-1px;border-left:0;border-top:0}
-.cover-head{position:absolute;left:0;right:0;top:84px;z-index:4;text-align:center;color:#F8ECD2;
-  opacity:0;transform:translateY(22px);transition:opacity .9s ease .2s,transform .9s ease .2s}
-.page.active .cover-head{opacity:1;transform:none}
+.cover-head{position:absolute;left:0;right:0;top:84px;z-index:4;text-align:center;color:#F8ECD2}
 .c-kicker{display:flex;align-items:center;justify-content:center;gap:16px;font-family:"KaiTi","STKaiti","KaiTi_GB2312",serif;
   font-size:23px;letter-spacing:5px;text-indent:5px;color:#EFCF9E;opacity:.95}
 .c-kicker i{display:block;width:52px;height:1px;background:linear-gradient(90deg,rgba(239,207,158,0),rgba(239,207,158,.8))}
@@ -96,10 +103,9 @@ img{-webkit-user-drag:none}
 .c-years::after{transform:scaleX(-1)}
 .c-rule{display:none}
 .c-sub{margin-top:14px;font-family:"KaiTi","STKaiti","KaiTi_GB2312",serif;font-size:26px;letter-spacing:3px;color:#F0D5A6;opacity:.95}
-#btnStart{left:95px;top:1158px;width:560px;height:112px;z-index:5;opacity:0;transform:scale(.9);
-  filter:drop-shadow(0 10px 26px rgba(8,2,0,.55));
-  transition:opacity .6s ease 1.1s,transform .6s cubic-bezier(.2,1.4,.4,1) 1.1s}
-.page.active #btnStart{opacity:1;transform:none;animation:breathe 3.4s ease-in-out 1.8s 3}
+/* 封面优先：原始动画改写为进场关键帧（见文件顶部），这里只保留按钮悬停态 */
+#btnStart{left:95px;top:1158px;width:560px;height:112px;z-index:5;
+  filter:drop-shadow(0 10px 26px rgba(8,2,0,.55))}
 @keyframes breathe{0%,100%{transform:none}50%{transform:scale(1.035)}}
 
 /* ===== 目录 ===== */
@@ -112,6 +118,18 @@ img{-webkit-user-drag:none}
   background:linear-gradient(#A3241C,#8C1913);border:1.5px solid rgba(248,236,210,.55);border-radius:999px;
   box-shadow:0 8px 20px rgba(60,20,10,.32);transition:transform .18s ease,filter .2s ease}
 #btnAtlas:active{transform:scale(.96);filter:brightness(1.08)}
+/* 3D 沙盘入口加载进度：首次点击后站内下载 3D 资源，给出明确进度反馈 */
+#atlasLoad{position:absolute;left:160px;top:1183px;width:430px;height:58px;z-index:6;display:flex;align-items:center;
+  gap:8px;padding:0 16px 0 20px;border-radius:999px;background:rgba(20,10,7,.86);border:1.5px solid rgba(248,236,210,.35);
+  font-family:"KaiTi","STKaiti","KaiTi_GB2312",serif;font-size:19px;letter-spacing:1px;color:#FBEFD6;white-space:nowrap;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s .2s}
+#atlasLoad.on{opacity:1;visibility:visible;transition:opacity .2s ease,visibility 0s 0s}
+#atlasLoad span{flex:1;text-align:left}
+#atlasLoad .atlas-bar{display:block;width:96px;height:6px;border-radius:3px;background:rgba(248,236,210,.2);overflow:hidden;flex:none}
+#atlasLoad .atlas-bar b{display:block;width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,#B08A45,#F2D594);transition:width .25s ease}
+#atlasLoadPct{flex:none;width:42px;text-align:right;font-size:17px;color:#F0D19A;font-variant-numeric:tabular-nums}
+#btnAtlas.loading{opacity:0;pointer-events:none}
+#p2.loaded #atlasLoad{transition:opacity .35s ease .25s,visibility 0s .6s}
 
 /* ===== 节点页背景与照片画框 ===== */
 .node-page{background:radial-gradient(118% 74% at 50% 38%,#3c2117 0%,#2b150f 46%,#1a0c08 100%)}
@@ -258,8 +276,7 @@ img{-webkit-user-drag:none}
   background:linear-gradient(160deg,rgba(74,20,15,.78),rgba(38,11,8,.8));
   border:1.5px solid rgba(196,62,46,.72);
   box-shadow:0 8px 22px rgba(20,8,4,.5),inset 0 0 26px rgba(150,40,28,.24);
-  -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;outline:none;
-  animation:sealBreath 2.4s ease-in-out infinite}
+  -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;outline:none}
 #seal::before{content:"";position:absolute;inset:7px;border:1.5px solid rgba(214,126,104,.34);border-radius:7px;pointer-events:none;transition:border-color .3s ease}
 #seal img{width:98px;height:98px;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;
   opacity:.52;filter:saturate(.85) contrast(.92);transform:rotate(-6deg) scale(1.06);
@@ -377,6 +394,41 @@ img{-webkit-user-drag:none}
   font-family:"KaiTi","STKaiti","KaiTi_GB2312",serif;font-size:20px;letter-spacing:1px;cursor:pointer}
 .rmap-replay:active{transform:scale(.96)}
 
+/* ===== 开屏加载动画：相片逐张渐显堆叠 → 整叠淡出 → 露出封面（#stage 显示后封面入场动画才开始） ===== */
+#preload{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(120% 80% at 50% 40%,#3a1a12 0%,#241512 46%,#120806 100%);
+  color:#F8ECD2;opacity:1;transition:opacity .55s ease,visibility 0s .55s}
+#preload.off{opacity:0;visibility:hidden;pointer-events:none}
+.pl-cards{position:relative;width:240px;height:300px;perspective:900px}
+.pl-card{position:absolute;left:50%;top:50%;width:132px;height:176px;margin:-88px 0 0 -66px;border-radius:6px;overflow:hidden;
+  background:#2a150f;border:3px solid #EBD7B2;box-shadow:0 12px 30px rgba(0,0,0,.55);opacity:0;
+  transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.72);
+  animation:plCardIn 1s cubic-bezier(.2,.75,.3,1) var(--d) both, plCardOut .5s ease-out calc(var(--d) + 1.15s) both}
+.pl-card img{display:block;width:100%;height:100%;object-fit:cover}
+@keyframes plCardIn{0%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.72)}
+  100%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}}
+@keyframes plCardOut{to{opacity:0}}
+.pl-cap{margin-top:34px;font-family:"Songti SC","SimSun",serif;font-size:26px;font-weight:700;letter-spacing:8px;
+  text-indent:8px;color:#FFF3D8;text-shadow:0 3px 14px rgba(20,4,2,.6);animation:plFadeIn .5s ease both}
+.pl-cap-dots{display:inline-block;width:36px;text-align:left}
+.pl-cap-dots i{display:inline-block;font-style:normal;opacity:.25;animation:plDot 1.2s ease-in-out infinite}
+.pl-cap-dots i:nth-child(2){animation-delay:.18s}
+.pl-cap-dots i:nth-child(3){animation-delay:.36s}
+@keyframes plDot{0%,100%{opacity:.2}40%{opacity:1}}
+@keyframes plFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pl-bar{width:220px;height:4px;margin-top:26px;border-radius:2px;background:rgba(248,236,210,.16);overflow:hidden}
+.pl-bar i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#B08A45,#F2D594);
+  transform-origin:0 50%;transform:scaleX(0);animation:plBar 2.6s ease-in-out both}
+@keyframes plBar{0%{transform:scaleX(.04)}45%{transform:scaleX(.7)}100%{transform:scaleX(1)}}
+.pl-foot{margin-top:20px;font-family:"KaiTi","STKaiti","KaiTi_GB2312",serif;font-size:19px;letter-spacing:6px;text-indent:6px;
+  color:#F0D19A;opacity:0;animation:plFoot .6s ease .35s both}
+@keyframes plFoot{to{opacity:.85}}
+@media (prefers-reduced-motion:reduce){
+  .pl-card{animation:none;opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))}
+  .pl-cap,.pl-foot,.pl-cap-dots i{animation:none}
+  .pl-bar i{animation:none;transform:scaleX(1)}
+}
+
 /* ===== 背景音乐开关 ===== */
 #musicBtn{position:absolute;right:20px;top:20px;width:74px;height:74px;border-radius:50%;padding:0;
   border:1.5px solid rgba(248,236,210,.5);background:rgba(40,18,10,.5);color:#F8ECD2;z-index:96;
@@ -404,4 +456,6 @@ img{-webkit-user-drag:none}
   .tl-node.cur .tl-dot,.hl.on{animation:none}
   .frame .ph .slide{transition:opacity .2s ease;transform:none}
   .frame .ph .slide.on{transform:none}
+  #p1 .bg,#p1 .cover-head,#p1 #btnStart{animation:none}
+  .sb-spin{animation:none}
 }
