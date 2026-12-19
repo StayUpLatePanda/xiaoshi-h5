@@ -1033,25 +1033,68 @@
     }
   })();
 
-  /* 开屏加载动画：2.6s 后淡出并移除加载层，同时取消 #stage 隐藏（封面入场动画从那一刻开始）。
-     直达页 ?p=N 已由内联脚本关掉开屏（preload 带 .off），这里直接移除，不等动画。 */
+  /* 开屏加载层：只为加载而出现，就绪立即淡出进入（不设固定时长）。 */
   (function preloadOut(){
     var pl = document.getElementById('preload');
     if (!pl) return;
-    if (pl.classList.contains('off')){
-      if (pl.parentNode) pl.parentNode.removeChild(pl);
-      return;
+    var gallery = Array.prototype.slice.call(pl.querySelectorAll('.pl-card img'));
+    var tracked = [];
+    var cv = document.getElementById('coverImg');
+    if (cv) tracked.push(cv);
+    for (var k = 0; k < gallery.length; k++) tracked.push(gallery[k]);
+    var total = tracked.length, done = 0, finished = false, shown = false;
+    var bar = pl.querySelector('.pl-bar i');
+    /* 默认隐藏（CSS opacity:0）。只有当加载真的需要等待（150ms 后仍未就绪）才淡入显示相片堆叠（.shown）；
+       进度条随真实就绪推进；全部就绪立即淡出进入；秒开/缓存命中时加载层自始至终不显示。 */
+    var showTimer = null, fallbackTimer = null;
+    function reveal(){
+      if (shown || finished) return;
+      shown = true;
+      pl.classList.add('shown');
+    }
+    function release(){
+      if (finished) return;
+      finished = true;
+      if (showTimer) clearTimeout(showTimer);
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      document.documentElement.classList.remove('boot');
+      document.body.classList.remove('boot');
+      pl.classList.remove('shown');
+      pl.classList.add('off');
+      window.__plLock = false;
+      setTimeout(function(){ if (pl.parentNode) pl.parentNode.removeChild(pl); }, 420);
+    }
+    /* 150ms 内没就绪才展示加载层（此时用户已感到等待）；秒开时直接跳过，不闪现 */
+    showTimer = setTimeout(reveal, 150);
+    /* 兜底：无论图片成功/失败，最长 6s 一定进入，避免永远停在加载层 */
+    fallbackTimer = setTimeout(release, 6000);
+    function ready(ok){
+      if (finished) return;
+      done++;
+      var ratio = Math.min(1, done / total);
+      if (bar) bar.style.transform = 'scaleX(' + ratio + ')';
+      if (done >= total) release();
     }
     window.__plLock = true;
     document.addEventListener('keydown', function(e){
       if (window.__plLock){ e.stopImmediatePropagation(); e.preventDefault(); }
     }, true);
-    setTimeout(function(){
-      document.documentElement.classList.remove('boot');
-      document.body.classList.remove('boot');
-      pl.classList.add('off');
-      window.__plLock = false;
-      setTimeout(function(){ if (pl.parentNode) pl.parentNode.removeChild(pl); }, 700);
-    }, 2600);
+    function track(img){
+      img.style.display = '';
+      if (img.complete){
+        if (img.naturalWidth > 0) ready(true);
+        else { img.style.display = 'none'; ready(false); }
+        return;
+      }
+      img.addEventListener('load', function(){ ready(true); }, { once: true });
+      img.addEventListener('error', function(){ img.style.display = 'none'; ready(false); }, { once: true });
+    }
+    for (var i = 0; i < total; i++) track(tracked[i]);
+    function settleGallery(list){
+      for (var j = 0; j < list.length; j++){
+        if (list[j].complete && list[j].naturalWidth === 0) list[j].style.display = 'none';
+      }
+    }
+    window.addEventListener('load', function(){ settleGallery(gallery); });
   })();
 })();

@@ -10,38 +10,37 @@
 <meta name="theme-color" content="#241512">
 <meta name="description" content="以侯德榜为主线的南京科技职业学院校史 H5：序厅寻根、寒门立志、归国破壁、酸碱并进、弦歌不辍、追求卓越。">
 <link rel="icon" href="data:,">
-<link rel="preload" as="image" href="assets/img/cover.webp" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/main.css?v=20261219c">
+<link rel="preload" as="image" href="assets/img/cover.jpg" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/main.css?v=20261219e">
 <link rel="stylesheet" href="assets/css/sandbox.css?v=20261219a">
 <style>
-/* 开屏加载动画期间隐藏 #stage，并冻结封面入场动画，等加载层淡出时再一起开始 */
+/* 开屏加载期间隐藏 #stage；加载层淡出（.off）时移除 boot 类，#stage 与封面入场动画随之显示 */
 html.boot #stage{visibility:hidden}
-html.boot #p1 .bg,html.boot #p1 .cover-head,html.boot #p1 #btnStart{animation-play-state:paused}
 </style>
 </head>
 <body class="boot">
-<!-- 开屏加载动画：纯 CSS，相片逐张渐显堆叠 → 整叠淡出；app.js 的 boot() 会在 2.6s 后移除本层并显示 #stage。
-     ?p= 直达某页时由页首内联脚本立即隐藏，供核对/分享链接使用 -->
+<!-- 开屏加载层：只在封面还没就绪时出现，封面图片和相片一就绪立即淡出进入（不设固定时长）；?p= 直达某页时不显示 -->
 <div id="preload" role="status" aria-label="加载中">
   <div class="pl-cards">
-    <i class="pl-card" style="--r:-12deg;--x:-150px;--y:10px;--d:.1s"><img src="assets/img/slides/p3g0a.webp" alt=""></i>
-    <i class="pl-card" style="--r:12deg;--x:150px;--y:10px;--d:.3s"><img src="assets/img/slides/p4g1a.webp" alt=""></i>
-    <i class="pl-card" style="--r:-6deg;--x:-62px;--y:-26px;--d:.5s"><img src="assets/img/slides/p5g1a.webp" alt=""></i>
-    <i class="pl-card" style="--r:6deg;--x:62px;--y:-26px;--d:.7s"><img src="assets/img/slides/p7g0a.webp" alt=""></i>
-    <i class="pl-card" style="--r:0deg;--x:0;--y:0;--d:.9s"><img src="assets/img/slides/p8g0a.webp" alt=""></i>
+    <i class="pl-card" style="--r:-12deg;--x:-150px;--y:10px"><img src="assets/img/slides/p3g0a.webp" alt=""></i>
+    <i class="pl-card" style="--r:12deg;--x:150px;--y:10px"><img src="assets/img/slides/p4g1a.webp" alt=""></i>
+    <i class="pl-card" style="--r:-6deg;--x:-62px;--y:-26px"><img src="assets/img/slides/p5g1a.webp" alt=""></i>
+    <i class="pl-card" style="--r:6deg;--x:62px;--y:-26px"><img src="assets/img/slides/p7g0a.webp" alt=""></i>
+    <i class="pl-card" style="--r:0deg;--x:0;--y:0"><img src="assets/img/slides/p8g0a.webp" alt=""></i>
   </div>
   <div class="pl-cap">
     <span class="pl-cap-cn">事迹呈现中</span><span class="pl-cap-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span>
   </div>
-  <div class="pl-bar"><i></i></div>
+  <div class="pl-bar" aria-hidden="true"><i></i></div>
   <div class="pl-foot">校史里的强国印记</div>
 </div>
 <script>
+/* ?p=2~9 直达：立刻收起加载层，不阻塞直达页 */
 (function(){
   var pl = document.getElementById('preload');
   if (!pl) return;
   if (/[?&]p=[2-9]/.test(location.search)){
-    pl.className = 'off';
+    pl.parentNode.removeChild(pl);
     document.documentElement.classList.remove('boot');
     document.body.classList.remove('boot');
   }
@@ -55,10 +54,7 @@ html.boot #p1 .bg,html.boot #p1 .cover-head,html.boot #p1 #btnStart{animation-pl
 
   <!-- 1 封面 -->
   <section class="page active" id="p1">
-    <picture>
-      <source srcset="assets/img/cover.webp" type="image/webp">
-      <img class="bg" id="coverImg" src="assets/img/cover.jpg" alt="校史馆题词墙" fetchpriority="high" decoding="sync">
-    </picture>
+    <img class="bg" id="coverImg" src="assets/img/cover.jpg" alt="校史馆题词墙" fetchpriority="high" decoding="sync">
     <div class="cover-shade"></div>
     <div class="fx"><i class="f1"></i><i class="f2"></i></div>
     <div class="cover-frame"><i class="cf-tl"></i><i class="cf-tr"></i><i class="cf-bl"></i><i class="cf-br"></i></div>
@@ -501,7 +497,7 @@ html.boot #p1 .bg,html.boot #p1 .cover-head,html.boot #p1 #btnStart{animation-pl
 
 <script src="assets/js/school-data.js?v=20261219a"></script>
 <script src="assets/js/route-detail.js?v=20261219a"></script>
-<script src="assets/js/app.js?v=20261219b"></script>
+<script src="assets/js/app.js?v=20261219c"></script>
 <!-- 3D 沙盘资源约 750KB，首次点击“进入 3D 校史沙盘”时才按需加载，缩短微信内首屏时间。
      加载期间显示文字 + 进度条，避免用户以为点了没反应 -->
 <script>
