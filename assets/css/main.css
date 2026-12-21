@@ -138,8 +138,8 @@ img{-webkit-user-drag:none}
 /* iOS / 微信 WebKit 对“父级 filter + 多层 mask-composite”兼容很差（照片整块不显示甚至白屏重载），
    这里改为单层渐变遮罩 + 普通阴影，避免多层 mask 与 filter 叠加 */
 .frame .ph{position:absolute;inset:0;overflow:hidden;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 46px,#000 calc(100% - 46px),transparent 100%);
-  mask-image:linear-gradient(to right,transparent 0,#000 46px,#000 calc(100% - 46px),transparent 100%);
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
   box-shadow:0 12px 20px rgba(30,12,6,.38)}
 .frame .ph > img.crop{position:absolute;left:0;top:0;max-width:none;max-height:none;display:block;
   user-select:none;-webkit-user-drag:none}
@@ -353,6 +353,19 @@ img{-webkit-user-drag:none}
 #closeBtn:active{transform:scale(.92)}
 #modal.on #card{touch-action:none}
 #card.dragging{transition:none}
+
+/* ===== 点图放大查看（高清裁切版） ===== */
+#zoom{position:absolute;inset:0;z-index:130;background:rgba(10,5,3,.94);display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .25s ease;overflow:hidden;touch-action:none}
+#zoom.on{opacity:1;pointer-events:auto}
+#zoom img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block;
+  transform-origin:50% 50%;will-change:transform;touch-action:none;user-select:none;-webkit-user-drag:none}
+.zoom-cap{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-family:"KaiTi","STKaiti","KaiTi_GB2312",serif;
+  font-size:20px;letter-spacing:1px;color:rgba(248,236,210,.82);text-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none;padding:0 24px}
+.zoom-close{position:absolute;right:22px;top:22px;width:58px;height:58px;border-radius:50%;border:1.5px solid rgba(248,236,210,.6);
+  background:rgba(40,18,10,.72);color:#F8ECD2;font-family:"Songti SC","SimSun",serif;font-size:36px;line-height:1;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none}
+.zoom-close:active{transform:scale(.92)}
 
 /* ===== 路线图层 ===== */
 .rmap{position:absolute;inset:0;z-index:110;opacity:0;visibility:hidden;pointer-events:none;

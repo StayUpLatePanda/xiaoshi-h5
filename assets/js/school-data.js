@@ -93,60 +93,61 @@ window.SX_DATA = {
   },
 
   /* 图随轴动轮播：groups 与 TIMELINES 节点同序（P6 与 PRODUCTS 同序；P8 手动不绑年份）
-     imgs 为 assets/img/slides/ 下文件名；hl 为每张图对应的展品高亮环（P5 1926 组） */
+     imgs 为 assets/img/slides/ 下文件名；hl 为每张图对应的展品高亮环（P5 1926 组）
+     点图放大：orig 为 assets/img/slides/orig/ 下的高清裁切版（2400 宽），按需加载） */
   PHOTOS: {
     p3: {
       mode: 'auto', first: 1600, loop: 3200, sub: 1800,
       groups: [
-        { cap: '1934 · 厂办校', imgs: ['p3g0b.webp', 'p3g0a.webp'], caps: ['1934 · 厂办校', '序厅 · 侯德榜铜像与红三角标识墙'] },
-        { cap: '校名沿革墙 · 1936 工人讲堂', imgs: ['p3g1a.webp'] },
-        { cap: '校名沿革墙 · 1943 育英部', imgs: ['p3g2a.webp'] },
-        { cap: '1958 · 化工专科', imgs: ['p3g3a.webp'] }
+        { cap: '1934 · 厂办校', imgs: ['p3g0b.webp?v=20261222a', 'p3g0a.webp?v=20261222a'], caps: ['1934 · 厂办校', '序厅 · 侯德榜铜像与红三角标识墙'] },
+        { cap: '校名沿革墙 · 1936 工人讲堂', imgs: ['p3g1a.webp?v=20261222a'] },
+        { cap: '校名沿革墙 · 1943 育英部', imgs: ['p3g2a.webp?v=20261222a'] },
+        { cap: '1958 · 化工专科', imgs: ['p3g3a.webp?v=20261222a'] }
       ]
     },
     p4: {
       mode: 'auto', first: 1600, loop: 3200, sub: 1800,
       groups: [
-        { cap: '1890 · 福州故居', imgs: ['p4g0a.webp', 'p4g0b.webp?v=20261218b'] },
-        { cap: '少年 · 英华书院', imgs: ['p4g1a.webp', 'p4g1b.webp'] },
-        { cap: '1911 · 清华满分', imgs: ['p4g2a.webp', 'p4g2b.webp'] },
-        { cap: '赴美留学 · 跨越太平洋的救国使命', imgs: ['p4g3a.webp'] }
+        { cap: '1890 · 福州故居', imgs: ['p4g0a.webp?v=20261222a', 'p4g0b.webp?v=20261222a'] },
+        { cap: '少年 · 英华书院', imgs: ['p4g1a.webp?v=20261222a', 'p4g1b.webp?v=20261222a'] },
+        { cap: '1911 · 清华满分', imgs: ['p4g2a.webp?v=20261222a', 'p4g2b.webp?v=20261222a'] },
+        { cap: '赴美留学 · 跨越太平洋的救国使命', imgs: ['p4g3a.webp?v=20261222a'] }
       ]
     },
     p5: {
       mode: 'auto', first: 1400, loop: 3200, sub: 1800,
       groups: [
-        { cap: '1913 · 赴美留学', imgs: ['p5g0a.webp', 'p5g0b.webp'] },
-        { cap: '1921 · 归国任总技师', imgs: ['p5g1a.webp', 'p5g1b.webp'] },
-        { cap: '1926 · 红三角夺金', imgs: ['p5g2a.webp', 'p5g2b.webp?v=20261218b'], hl: [['medal', 'tm'], ['medal']] },
-        { cap: '1934 · 永利铔厂', imgs: ['p5g3b.webp'] },
-        { cap: '1941 · 侯氏碱法', imgs: ['p5g4a.webp', 'p5g4b.webp?v=20261218b'] }
+        { cap: '1913 · 赴美留学', imgs: ['p5g0a.webp?v=20261222a', 'p5g0b.webp?v=20261222a'] },
+        { cap: '1921 · 归国任总技师', imgs: ['p5g1a.webp?v=20261222a', 'p5g1b.webp?v=20261222a'] },
+        { cap: '1926 · 红三角夺金', imgs: ['p5g2a.webp?v=20261222a', 'p5g2b.webp?v=20261222a'], hl: [['medal', 'tm'], ['medal']] },
+        { cap: '1934 · 永利铔厂', imgs: ['p5g3b.webp?v=20261222a'] },
+        { cap: '1941 · 侯氏碱法', imgs: ['p5g4a.webp?v=20261222a', 'p5g4b.webp?v=20261222a'] }
       ]
     },
     p6: {
       mode: 'products', loop: 4000,
       groups: [
-        { cap: '高压容器制造者合影', imgs: ['p5g3a.webp'] },
-        { cap: '视察铔厂与化肥宣传画', imgs: ['p6g1a.webp'] },
-        { cap: '铔厂展板 · 红三角化肥', imgs: ['p6g2a.webp'] }
+        { cap: '高压容器制造者合影', imgs: ['p5g3a.webp?v=20261222a'] },
+        { cap: '视察铔厂与化肥宣传画', imgs: ['p6g1a.webp?v=20261222a'] },
+        { cap: '铔厂展板 · 红三角化肥', imgs: ['p6g2a.webp?v=20261222a'] }
       ]
     },
     p7: {
       mode: 'auto', first: 1600, loop: 3200, sub: 1800, locked: true,
       groups: [
-        { cap: '1934 · 厂办校', imgs: ['p7g0a.webp'] },
-        { cap: '1958 · 化工专科', imgs: ['p7g1a.webp'] },
-        { cap: '2001 · 升格高职', imgs: ['p7g2a.webp'] },
-        { cap: '2015 · 更名', imgs: ['p7g3a.webp'] },
-        { cap: '结束语展板 · 奋进职业本科', imgs: ['p7g4a.webp?v=20261218b'] }
+        { cap: '1934 · 厂办校', imgs: ['p7g0a.webp?v=20261222a'] },
+        { cap: '1958 · 化工专科', imgs: ['p7g1a.webp?v=20261222a'] },
+        { cap: '2001 · 升格高职', imgs: ['p7g2a.webp?v=20261222a'] },
+        { cap: '2015 · 更名', imgs: ['p7g3a.webp?v=20261222a'] },
+        { cap: '结束语展板 · 奋进职业本科', imgs: ['p7g4a.webp?v=20261222a'] }
       ]
     },
     p8: {
       mode: 'manual', badge: '左右滑动 · 3 张',
       groups: [
-        { cap: '校名墙 · 精益求精 追求卓越', imgs: ['p8g0a.webp?v=20261218b'] },
-        { cap: '院歌 · 《追求卓越》', imgs: ['p8g1a.webp'] },
-        { cap: '学校简介展板', imgs: ['p8g2a.webp'] }
+        { cap: '校名墙 · 精益求精 追求卓越', imgs: ['p8g0a.webp?v=20261222a'] },
+        { cap: '院歌 · 《追求卓越》', imgs: ['p8g1a.webp?v=20261222a'] },
+        { cap: '学校简介展板', imgs: ['p8g2a.webp?v=20261222a'] }
       ]
     }
   },

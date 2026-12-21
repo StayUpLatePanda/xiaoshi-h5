@@ -463,17 +463,36 @@
         if (hooks.onUserGroup) hooks.onUserGroup(g);
         userTakeover();
       });
-      /* 画框内左右滑：只认横向，且 |dx| > |dy| × 1.3，不与上下翻页冲突 */
-      var frame = page.querySelector('.frame');
-      /* 点图：同组多图时切到下一张（单图不动） */
-      frame.addEventListener('click', function(){
+      /* 画框内：短按看大图，左右滑切图；两者都只在画框内生效，不影响上下翻页 */
+      var frame = page.querySelector('.frame'), ph = frame.querySelector('.ph');
+      var tap = { x: 0, y: 0, t: 0, on: false, id: null };
+      function ptOf(e){ return { x: e.clientX, y: e.clientY }; }
+      function tapDown(x, y){ tap.x = x; tap.y = y; tap.t = Date.now(); tap.on = true; }
+      function tapUp(x, y){
+        if (!tap.on) return; tap.on = false;
         if (st.locked) return;
+        if (Math.abs(x - tap.x) > 12 || Math.abs(y - tap.y) > 12 || Date.now() - tap.t > 420) return;
         var grp = cfg.groups[st.cur];
-        if (!grp || grp.imgs.length < 2) return;
-        clearPauseTimer(); st.firstPass = false; clearLoop();
-        show(st.cur, (st.img + 1) % grp.imgs.length, true);
-        userTakeover();
-      });
+        if (!grp) return;
+        var file = (grp.imgs[st.img] || grp.imgs[0]).split('?')[0];
+        if (window.openZoom) window.openZoom(file, (grp.caps && grp.caps[st.img]) || grp.cap);
+      }
+      if (window.PointerEvent){
+        ph.addEventListener('pointerdown', function(e){
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          tap.id = e.pointerId; tapDown(e.clientX, e.clientY);
+        }, { passive: true });
+        window.addEventListener('pointerup', function(e){
+          if (e.pointerId !== tap.id) return;
+          tap.id = null; tapUp(e.clientX, e.clientY);
+        }, { passive: true });
+        window.addEventListener('pointercancel', function(){ tap.on = false; tap.id = null; }, { passive: true });
+      } else {
+        ph.addEventListener('touchstart', function(e){ if (e.touches.length === 1) tapDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        ph.addEventListener('touchend', function(e){ if (e.changedTouches && e.changedTouches[0]) tapUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY); }, { passive: true });
+        ph.addEventListener('mousedown', function(e){ tapDown(e.clientX, e.clientY); }, { passive: true });
+        window.addEventListener('mouseup', function(e){ tapUp(e.clientX, e.clientY); }, { passive: true });
+      }
       var sw = { x: 0, y: 0, on: false };
       frame.addEventListener('touchstart', function(e){
         if (e.touches.length !== 1 || st.locked){ sw.on = false; return; }
@@ -781,6 +800,102 @@
     }, { passive: true });
   })();
 
+  /* ---------- 点图放大查看（高清裁切版，按需加载） ---------- */
+  (function(){
+    var zoom = $('zoom');
+    if (!zoom) return;
+    var zimg = zoom.querySelector('img'), zcap = zoom.querySelector('.zoom-cap'), zclose = zoom.querySelector('.zoom-close');
+    var sc = 1, tx = 0, ty = 0, open = false, lastTap = 0;
+    var drag = null, pinch = null;
+    function setT(){ zimg.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ')'; }
+    function resetZoom(){ sc = 1; tx = 0; ty = 0; setT(); }
+    function dist(t){ return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+    function openZoom(file, cap){
+      if (!file) return;
+      open = true;
+      zimg.src = 'assets/img/slides/orig/' + file.replace(/\?.*$/, '');
+      zimg.alt = cap || '';
+      zcap.textContent = cap || '';
+      zcap.style.display = cap ? '' : 'none';
+      resetZoom();
+      zoom.classList.add('on');
+      zoom.setAttribute('aria-hidden', 'false');
+      if (window.__carPause) window.__carPause();   // 看大图时暂停轮播计时
+    }
+    function closeZoom(){
+      if (!open) return;
+      open = false;
+      zoom.classList.remove('on');
+      zoom.setAttribute('aria-hidden', 'true');
+      zimg.removeAttribute('src');
+      resetZoom();
+      if (window.__carResume) window.__carResume();
+    }
+    zoom.addEventListener('click', function(e){
+      if (e.target === zoom || e.target === zclose || e.target.closest('.zoom-close')) closeZoom();
+    });
+    zimg.addEventListener('touchstart', function(e){
+      drag = null; pinch = null;
+      if (e.touches.length === 2){
+        pinch = { d: dist(e.touches), sc: sc, x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+          y: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
+      } else if (e.touches.length === 1){
+        drag = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx: tx, ty: ty, moved: false };
+      }
+    }, { passive: true });
+    zimg.addEventListener('touchmove', function(e){
+      if (e.cancelable) e.preventDefault();
+      if (pinch && e.touches.length === 2){
+        var d = dist(e.touches);
+        if (pinch.d > 0){
+          var ns = Math.min(6, Math.max(1, pinch.sc * d / pinch.d));
+          var k = ns / sc;
+          tx = pinch.x - (pinch.x - tx) * k + (e.touches[0].clientX + e.touches[1].clientX) / 2 - pinch.x;
+          ty = pinch.y - (pinch.y - ty) * k + (e.touches[0].clientY + e.touches[1].clientY) / 2 - pinch.y;
+          sc = ns;
+          setT();
+        }
+        return;
+      }
+      if (drag && e.touches.length === 1 && sc > 1){
+        var nx = drag.tx + (e.touches[0].clientX - drag.x);
+        var ny = drag.ty + (e.touches[0].clientY - drag.y);
+        if (Math.abs(e.touches[0].clientX - drag.x) > 8 || Math.abs(e.touches[0].clientY - drag.y) > 8) drag.moved = true;
+        tx = nx; ty = ny;
+        setT();
+      }
+    }, { passive: false });
+    zimg.addEventListener('touchend', function(e){
+      if (e.touches.length === 0){
+        if (e.changedTouches[0] && drag && !drag.moved){
+          var now = Date.now();
+          if (now - lastTap < 300){
+            if (sc > 1) resetZoom();
+            else { sc = 2.2; tx = 0; ty = -60; setT(); }
+            lastTap = 0;
+          } else lastTap = now;
+        }
+        drag = null; pinch = null;
+      } else if (e.touches.length === 1){
+        pinch = null;
+        drag = { x: e.touches[0].clientX, y: e.touches[0].clientY, tx: tx, ty: ty, moved: true };
+      }
+    }, { passive: true });
+    zimg.addEventListener('dblclick', function(){
+      if (sc > 1) resetZoom();
+      else { sc = 2.2; tx = 0; ty = -60; setT(); }
+    });
+    zimg.addEventListener('wheel', function(e){
+      e.preventDefault();
+      sc = Math.min(6, Math.max(1, sc + (e.deltaY < 0 ? 0.18 : -0.18)));
+      if (sc === 1){ tx = 0; ty = 0; }
+      setT();
+    }, { passive: false });
+    window.openZoom = openZoom;
+    window.closeZoom = closeZoom;
+    window.isZoomOpen = function(){ return open; };
+  })();
+
   /* ---------- 页面切换与逐页激活 ---------- */
   var cur = 1;
   function deactivate(n){
@@ -855,9 +970,11 @@
   /* ---------- 键盘 ---------- */
   document.addEventListener('keydown', function(e){
     if (e.key === 'Escape'){
+      if (window.isZoomOpen && window.isZoomOpen()){ window.closeZoom(); return; }
       if ($('modal').classList.contains('on')) { closePop(); return; }
       return;
     }
+    if (window.isZoomOpen && window.isZoomOpen()) return;
     if ($('modal').classList.contains('on') || $('atlas').classList.contains('on') || (window.isRouteOpen && window.isRouteOpen())) return;
     if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && cur < 9) go(cur + 1);
     if ((e.key === 'ArrowUp' || e.key === 'ArrowLeft') && cur > 1) go(cur - 1);
@@ -866,7 +983,7 @@
   /* ---------- 触摸上下滑翻页 ---------- */
   var g = { active: false, x: 0, y: 0 };
   stage.addEventListener('touchstart', function(e){
-    if (window.__plLock || e.touches.length !== 1 || $('modal').classList.contains('on') || $('atlas').classList.contains('on') ||
+    if (window.__plLock || (window.isZoomOpen && window.isZoomOpen()) || e.touches.length !== 1 || $('modal').classList.contains('on') || $('atlas').classList.contains('on') ||
         (window.isRouteOpen && window.isRouteOpen()) || (e.target.closest && e.target.closest('.grab'))){
       g.active = false; return;
     }
@@ -885,7 +1002,7 @@
   }, { passive: true });
   stage.addEventListener('touchcancel', function(){ g.active = false; }, { passive: true });
   function handleSwipe(dx, dy){
-    if ($('atlas').classList.contains('on') || (window.isRouteOpen && window.isRouteOpen())) return;
+    if ((window.isZoomOpen && window.isZoomOpen()) || $('atlas').classList.contains('on') || (window.isRouteOpen && window.isRouteOpen())) return;
     var adx = Math.abs(dx), ady = Math.abs(dy);
     if (ady < 64 || adx > ady * 0.75) return;
     if (cur === 7 && !p7Ready) return;   // 尘埃擦净后才放行翻页

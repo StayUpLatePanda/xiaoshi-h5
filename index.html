@@ -10,8 +10,8 @@
 <meta name="theme-color" content="#241512">
 <meta name="description" content="以侯德榜为主线的南京科技职业学院校史 H5：序厅寻根、寒门立志、归国破壁、酸碱并进、弦歌不辍、追求卓越。">
 <link rel="icon" href="data:,">
-<link rel="preload" as="image" href="assets/img/cover.jpg" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/main.css?v=20261219e">
+<link rel="preload" as="image" href="assets/img/cover.jpg?v=20261221cover2x" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/main.css?v=20261222a">
 <link rel="stylesheet" href="assets/css/sandbox.css?v=20261219a">
 <style>
 /* 开屏加载期间隐藏 #stage；加载层淡出（.off）时移除 boot 类，#stage 与封面入场动画随之显示 */
@@ -54,7 +54,7 @@ html.boot #stage{visibility:hidden}
 
   <!-- 1 封面 -->
   <section class="page active" id="p1">
-    <img class="bg" id="coverImg" src="assets/img/cover.jpg" alt="校史馆题词墙" fetchpriority="high" decoding="sync">
+    <img class="bg" id="coverImg" src="assets/img/cover.jpg?v=20261221cover2x" alt="校史馆题词墙" fetchpriority="high" decoding="sync">
     <div class="cover-shade"></div>
     <div class="fx"><i class="f1"></i><i class="f2"></i></div>
     <div class="cover-frame"><i class="cf-tl"></i><i class="cf-tr"></i><i class="cf-bl"></i><i class="cf-br"></i></div>
@@ -97,7 +97,7 @@ html.boot #stage{visibility:hidden}
       <div class="tbar-title">序厅寻根</div>
       <div class="tbar-sub">1934 年 · 一所厂办校的起点</div>
     </header>
-    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:-1.5deg">
+    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:-0.6deg">
       <div class="ph">
         <div class="slides" id="slidesP3" aria-hidden="true"></div>
       </div>
@@ -126,7 +126,7 @@ html.boot #stage{visibility:hidden}
       <div class="tbar-title">寒门立志</div>
       <div class="tbar-sub">1890—1913 年 · 从农家学子到清华满分</div>
     </header>
-    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:1.8deg">
+    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:0.6deg">
       <div class="ph">
         <div class="slides" id="slidesP4" aria-hidden="true"></div>
       </div>
@@ -166,7 +166,7 @@ html.boot #stage{visibility:hidden}
       <div class="tbar-title">归国破壁</div>
       <div class="tbar-sub">1913—1941 年 · 打破洋碱垄断</div>
     </header>
-    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:1.5deg">
+    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:0.6deg">
       <div class="ph">
         <div class="slides" id="slidesP5" aria-hidden="true"></div>
         <i class="hl hl-medal" id="hlMedal"></i>
@@ -198,7 +198,7 @@ html.boot #stage{visibility:hidden}
       <div class="tbar-title">酸碱并进</div>
       <div class="tbar-sub">1934 年 · 远东第一大厂的工业筑基</div>
     </header>
-    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:-1.5deg">
+    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:-0.6deg">
       <div class="ph">
         <div class="slides" id="slidesP6" aria-hidden="true"></div>
       </div>
@@ -229,7 +229,7 @@ html.boot #stage{visibility:hidden}
       <div class="tbar-title">弦歌不辍</div>
       <div class="tbar-sub">1934—2026 年 · 校名沿革九十二载</div>
     </header>
-    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:1.4deg">
+    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:0.5deg">
       <div class="ph">
         <div class="slides" id="slidesP7" aria-hidden="true"></div>
       </div>
@@ -259,7 +259,7 @@ html.boot #stage{visibility:hidden}
       <div class="tbar-title">追求卓越</div>
       <div class="tbar-sub">2026 年 · 赓续化工血脉</div>
     </header>
-    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:-1.5deg">
+    <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:-0.6deg">
       <div class="ph">
         <div class="slides" id="slidesP8" aria-hidden="true"></div>
       </div>
@@ -478,6 +478,13 @@ html.boot #stage{visibility:hidden}
     </div>
   </div>
 
+  <!-- 点图放大查看（高清裁切版 2400 宽，按需加载） -->
+  <div id="zoom" aria-hidden="true">
+    <img id="zoomImg" alt="" draggable="false">
+    <div class="zoom-cap"></div>
+    <button type="button" class="zoom-close" aria-label="关闭放大图">×</button>
+  </div>
+
   <!-- 史实弹窗 -->
   <div id="modal">
     <div id="card">
@@ -495,9 +502,9 @@ html.boot #stage{visibility:hidden}
   </div>
 </div>
 
-<script src="assets/js/school-data.js?v=20261219a"></script>
+<script src="assets/js/school-data.js?v=20261222a"></script>
 <script src="assets/js/route-detail.js?v=20261219a"></script>
-<script src="assets/js/app.js?v=20261219c"></script>
+<script src="assets/js/app.js?v=20261222a"></script>
 <!-- 3D 沙盘资源约 750KB，首次点击“进入 3D 校史沙盘”时才按需加载，缩短微信内首屏时间。
      加载期间显示文字 + 进度条，避免用户以为点了没反应 -->
 <script>
