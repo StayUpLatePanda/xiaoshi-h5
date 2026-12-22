@@ -869,7 +869,7 @@
     var zoom = $('zoom');
     if (!zoom) return;
     var zimg = zoom.querySelector('img'), zcap = zoom.querySelector('.zoom-cap'), zclose = zoom.querySelector('.zoom-close');
-    var sc = 1, tx = 0, ty = 0, open = false, lastTap = 0;
+    var sc = 1, tx = 0, ty = 0, open = false, lastTap = 0, openedAt = 0;
     var drag = null, pinch = null;
     function setT(){ zimg.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + sc + ')'; }
     function resetZoom(){ sc = 1; tx = 0; ty = 0; setT(); }
@@ -877,6 +877,7 @@
     function openZoom(file, cap){
       if (!file) return;
       open = true;
+      openedAt = Date.now();
       var name = file.replace(/\?.*$/, '').split('/').pop();
       zimg.src = 'assets/img/slides/orig/' + name;
       zimg.alt = cap || '';
@@ -897,11 +898,14 @@
       if (window.__carResume) window.__carResume();
     }
     zoom.addEventListener('click', function(e){
+      /* 打开后 500ms 内不关闭：浏览器会为同一次轻点补发 click，落在刚打开的 #zoom 上会立即关掉 */
+      if (Date.now() - openedAt < 500) return;
       if (e.target === zoom || e.target === zclose || e.target.closest('.zoom-close')) closeZoom();
     });
     /* 触屏兜底：不依赖浏览器补发 click（部分 Android/微信点击 #zoom 空白不产生 click，导致关不掉） */
     zoom.addEventListener('touchstart', function(e){
       if (!open) return;
+      if (Date.now() - openedAt < 300) return;
       var t = e.target;
       if (t === zimg) return;                       // 点在图片上：留给缩放/双击/拖动逻辑
       var tt = e.touches && e.touches[0];
