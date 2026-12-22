@@ -515,7 +515,7 @@
           var f = pick(x, y); if (!f) return;
           gs.x = x; gs.y = y; gs.t = Date.now(); gs.on = true; gs.moved = false; gs.f = f;
           /* 按下即锁住当前显示的图：避免手指抬起前自动轮播把画面切走，导致打开的不是用户点的那张 */
-          gs.lock = f.snap ? f.snap() : null;
+          try { gs.lock = f.snap ? f.snap() : null; } catch(err){ gs.lock = null; }
         }
         function gMove(x, y){
           if (!gs.on) return;
@@ -533,7 +533,7 @@
             if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.3) f.swipe(dx, dy);
             return;
           }
-          f.open(lock);
+          try { f.open(lock); } catch(err){ try { f.open(); } catch(err2){} }
           lastZoneOpen = Date.now();
         }
         STAGE.addEventListener('touchstart', function(e){
