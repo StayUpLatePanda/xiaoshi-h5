@@ -474,8 +474,17 @@
       function openHere(){
         var grp = cfg.groups[st.cur];
         if (!grp) return;
-        var file = (grp.imgs[st.img] || grp.imgs[0]).split('?')[0];
-        if (window.openZoom) window.openZoom(file, (grp.caps && grp.caps[st.img]) || grp.cap);
+        /* 以当前真正显示的 slide 为准（自动轮播会让 st.img 变化，避免取错图） */
+        var on = box.querySelector('.slide.on img');
+        var file = '';
+        if (on){
+          var raw = on.getAttribute('src') || on.getAttribute('data-src') || '';
+          if (raw){ file = raw.split('/').pop().split('?')[0]; }
+        }
+        if (!file) file = (grp.imgs[st.img] || grp.imgs[0]).split('?')[0];
+        var cap = (grp.caps && grp.caps[st.img]) || grp.cap;
+        if (on && on.getAttribute('alt')) cap = on.getAttribute('alt');
+        if (window.openZoom) window.openZoom(file, cap);
       }
       function swipeHere(dx, dy){
         if (st.locked) return;
@@ -489,6 +498,7 @@
         var STAGE = $('stage');
         var gs = { x: 0, y: 0, t: 0, on: false, moved: false, pid: null, f: null };
         var lastZoneOpen = 0;
+        var lastSwipeAt = 0;   /* 翻页/滑动后 600ms 内不响应 click，避免翻页结束自动弹大图 */
         function pick(x, y){
           var cbs = window.__sxFrameCbs || {};
           for (var k in cbs){
@@ -497,6 +507,7 @@
           return null;
         }
         function gDown(x, y){
+          /* 进入新页时 page 尚未激活则取不到回调 */
           var f = pick(x, y); if (!f) return;
           gs.x = x; gs.y = y; gs.t = Date.now(); gs.on = true; gs.moved = false; gs.f = f;
         }
@@ -511,6 +522,7 @@
           var dx = x - gs.x, dy = y - gs.y;
           if (Math.abs(dx) > 12 || Math.abs(dy) > 12 || Date.now() - gs.t > 700){
             /* 超出短按容差：按滑动手势处理（左右滑切图） */
+            lastSwipeAt = Date.now();
             if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.3) f.swipe(dx, dy);
             return;
           }
@@ -529,6 +541,7 @@
         /* 部分微信/定制浏览器会吞掉 touchend：用 click 兜底；600ms 内 touch 已处理则不重复 */
         STAGE.addEventListener('click', function(e){
           if (Date.now() - lastZoneOpen < 600) return;
+          if (Date.now() - lastSwipeAt < 600) return;   /* 刚发生滑动/翻页，补发的 click 不算点击 */
           if (window.isZoomOpen && window.isZoomOpen()) return;
           var f = pick(e.clientX, e.clientY);
           if (!f) return;
@@ -856,7 +869,8 @@
     function openZoom(file, cap){
       if (!file) return;
       open = true;
-      zimg.src = 'assets/img/slides/orig/' + file.replace(/\?.*$/, '');
+      var name = file.replace(/\?.*$/, '').split('/').pop();
+      zimg.src = 'assets/img/slides/orig/' + name;
       zimg.alt = cap || '';
       zcap.textContent = cap || '';
       zcap.style.display = cap ? '' : 'none';
@@ -876,6 +890,11 @@
     }
     zoom.addEventListener('click', function(e){
       if (e.target === zoom || e.target === zclose || e.target.closest('.zoom-close')) closeZoom();
+    });
+    zimg.addEventListener('error', function(){
+      if (!open) return;
+      zcap.textContent = '（高清图加载中，请稍候或重试）';
+      zcap.style.display = '';
     });
     zimg.addEventListener('touchstart', function(e){
       drag = null; pinch = null;
