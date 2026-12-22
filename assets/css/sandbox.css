@@ -7,7 +7,7 @@
 .sb-root{position:absolute;inset:0;overflow:hidden;color:#e9e1d0;
   --ink:#070d16;--panel:rgba(11,17,27,.86);--panel-solid:#0d1520;--line:rgba(216,198,152,.18);--line-strong:rgba(216,198,152,.38);
   --gold:#d8c698;--gold-bright:#f5c542;--red:#e8402f;--red-glow:#ff6a4d;--steel:#6c8fb5;--text:#e9e1d0;--muted:#93a1b0;
-  --serif:"Songti SC","STSong","SimSun",serif;--sans:"PingFang SC","Microsoft YaHei",sans-serif;
+  --serif:"Noto Serif SC","Source Han Serif SC","Source Han Serif CN","FZSong","STZhongsong","Songti SC","STSong","SimSun",serif;--sans:"PingFang SC","Microsoft YaHei",sans-serif;
   font-family:var(--sans);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 .sb-root *{box-sizing:border-box}
 .sb-bg{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 38%,#0c1a28 0%,#070d16 58%,#04080e 100%);z-index:0}
