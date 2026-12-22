@@ -1081,12 +1081,12 @@
   stage.addEventListener('touchcancel', function(){ g.active = false; }, { passive: true });
   function handleSwipe(dx, dy){
     if ((window.isZoomOpen && window.isZoomOpen()) || $('atlas').classList.contains('on') || (window.isRouteOpen && window.isRouteOpen())) return;
-    /* 画框内起手的滑动由画框手势器负责，这里不重复处理 */
-    if (window.__sxFrameCbs){
+    var adx = Math.abs(dx), ady = Math.abs(dy);
+    /* 画框内起手：横向滑动交给画框手势器（左右切图）；纵向仍允许翻页 */
+    if (window.__sxFrameCbs && adx > ady * 0.75){
       var ap = document.querySelector('.page.active');
       if (ap && window.__sxFrameCbs[ap.id] && window.__sxFrameCbs[ap.id].inFrame(g.x, g.y)) return;
     }
-    var adx = Math.abs(dx), ady = Math.abs(dy);
     if (ady < 64 || adx > ady * 0.75) return;
     if (cur === 7 && !p7Ready) return;   // 尘埃擦净后才放行翻页
     if (dy < 0) { if (cur < 9) go(cur + 1); }
