@@ -471,14 +471,23 @@
         var r = frame.getBoundingClientRect();
         return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
       }
-      function openHere(){
+      function openHere(lock){
+        /* lock 为按下瞬间记录的图（{file, cap}），避免抬起前轮播切走导致开错图 */
+        if (lock && lock.file){
+          if (window.openZoom) window.openZoom(lock.file, lock.cap || '');
+          return;
+        }
         var grp = cfg.groups[st.cur];
         if (!grp) return;
-        /* 以轮播真实状态（st.cur / st.img）为准：show() 里同步维护 .slide.on，
-           但图片 src 是异步 setImgSrc 的，未加载完时读 src 会拿到空值 */
         var file = (grp.imgs[st.img] || grp.imgs[0]).split('?')[0];
         var cap = (grp.caps && grp.caps[st.img]) || grp.cap;
         if (window.openZoom) window.openZoom(file, cap);
+      }
+      function snapHere(){
+        var grp = cfg.groups[st.cur];
+        if (!grp) return null;
+        return { file: (grp.imgs[st.img] || grp.imgs[0]).split('?')[0],
+                 cap: (grp.caps && grp.caps[st.img]) || grp.cap };
       }
       function swipeHere(dx, dy){
         if (st.locked) return;
@@ -486,11 +495,11 @@
         step(dx < 0 ? 1 : -1);
       }
       /* 每页把自己的画框回调登记到全局表，stage 的手势器按下时按激活页取用 */
-      (window.__sxFrameCbs || (window.__sxFrameCbs = {}))[key] = { inFrame: inFrame, open: openHere, swipe: swipeHere };
+      (window.__sxFrameCbs || (window.__sxFrameCbs = {}))[key] = { inFrame: inFrame, open: openHere, swipe: swipeHere, snap: snapHere };
       if (!window.__sxGestureBound){
         window.__sxGestureBound = true;
         var STAGE = $('stage');
-        var gs = { x: 0, y: 0, t: 0, on: false, moved: false, pid: null, f: null };
+        var gs = { x: 0, y: 0, t: 0, on: false, moved: false, pid: null, f: null, lock: null };
         var lastZoneOpen = 0;
         var lastSwipeAt = 0;   /* 翻页/滑动后 600ms 内不响应 click，避免翻页结束自动弹大图 */
         function pick(x, y){
@@ -505,6 +514,8 @@
           /* 进入新页时 page 尚未激活则取不到回调 */
           var f = pick(x, y); if (!f) return;
           gs.x = x; gs.y = y; gs.t = Date.now(); gs.on = true; gs.moved = false; gs.f = f;
+          /* 按下即锁住当前显示的图：避免手指抬起前自动轮播把画面切走，导致打开的不是用户点的那张 */
+          gs.lock = f.snap ? f.snap() : null;
         }
         function gMove(x, y){
           if (!gs.on) return;
@@ -513,6 +524,7 @@
         function gUp(x, y){
           if (!gs.on) return; gs.on = false; gs.pid = null;
           var f = gs.f; gs.f = null;
+          var lock = gs.lock; gs.lock = null;
           if (!f) return;
           var dx = x - gs.x, dy = y - gs.y;
           if (Math.abs(dx) > 12 || Math.abs(dy) > 12 || Date.now() - gs.t > 700){
@@ -521,7 +533,7 @@
             if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.3) f.swipe(dx, dy);
             return;
           }
-          f.open();
+          f.open(lock);
           lastZoneOpen = Date.now();
         }
         STAGE.addEventListener('touchstart', function(e){
