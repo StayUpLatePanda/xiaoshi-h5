@@ -142,7 +142,7 @@ img{-webkit-user-drag:none}
 .frame{position:absolute;z-index:3;transform:rotate(var(--rot,0deg));transform-origin:50% 50%}
 /* iOS / 微信 WebKit 对“父级 filter + 多层 mask-composite”兼容很差（照片整块不显示甚至白屏重载），
    这里改为单层渐变遮罩 + 普通阴影，避免多层 mask 与 filter 叠加 */
-.frame .ph{position:absolute;inset:0;overflow:hidden;
+.frame .ph{position:absolute;inset:0;overflow:hidden;touch-action:none;
   -webkit-mask-image:linear-gradient(to right,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
   mask-image:linear-gradient(to right,transparent 0,#000 20px,#000 calc(100% - 20px),transparent 100%);
   box-shadow:0 12px 20px rgba(30,12,6,.38)}

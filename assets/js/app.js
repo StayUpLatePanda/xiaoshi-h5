@@ -477,21 +477,33 @@
         var file = (grp.imgs[st.img] || grp.imgs[0]).split('?')[0];
         if (window.openZoom) window.openZoom(file, (grp.caps && grp.caps[st.img]) || grp.cap);
       }
-      if (window.PointerEvent){
-        ph.addEventListener('pointerdown', function(e){
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          tap.id = e.pointerId; tapDown(e.clientX, e.clientY);
-        }, { passive: true });
-        window.addEventListener('pointerup', function(e){
-          if (e.pointerId !== tap.id) return;
-          tap.id = null; tapUp(e.clientX, e.clientY);
-        }, { passive: true });
-        window.addEventListener('pointercancel', function(){ tap.on = false; tap.id = null; }, { passive: true });
-      } else {
-        ph.addEventListener('touchstart', function(e){ if (e.touches.length === 1) tapDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-        ph.addEventListener('touchend', function(e){ if (e.changedTouches && e.changedTouches[0]) tapUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY); }, { passive: true });
-        ph.addEventListener('mousedown', function(e){ tapDown(e.clientX, e.clientY); }, { passive: true });
-        window.addEventListener('mouseup', function(e){ tapUp(e.clientX, e.clientY); }, { passive: true });
+      /* 触屏统一走 touch 事件：PointerEvent 在微信/iQOO 等机型上遇长按选中、
+         滑动切图会被 pointercancel 吞掉且不补 pointerup，导致短按永远不触发 */
+      var hasTouch = !!('ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0);
+      ph.addEventListener('touchstart', function(e){
+        if (e.touches.length !== 1) { tap.on = false; return; }
+        tapDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      ph.addEventListener('touchend', function(e){
+        if (e.changedTouches && e.changedTouches[0]) tapUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      }, { passive: true });
+      ph.addEventListener('touchcancel', function(){ tap.on = false; }, { passive: true });
+      /* 桌面鼠标：无触摸能力时用 PointerEvent(或 mouse) 兜底，避免两种事件重复触发 */
+      if (!hasTouch){
+        if (window.PointerEvent){
+          ph.addEventListener('pointerdown', function(e){
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            tap.id = e.pointerId; tapDown(e.clientX, e.clientY);
+          }, { passive: true });
+          window.addEventListener('pointerup', function(e){
+            if (e.pointerId !== tap.id) return;
+            tap.id = null; tapUp(e.clientX, e.clientY);
+          }, { passive: true });
+          window.addEventListener('pointercancel', function(){ tap.on = false; tap.id = null; }, { passive: true });
+        } else {
+          ph.addEventListener('mousedown', function(e){ if (e.button === 0) tapDown(e.clientX, e.clientY); }, { passive: true });
+          window.addEventListener('mouseup', function(e){ tapUp(e.clientX, e.clientY); }, { passive: true });
+        }
       }
       var sw = { x: 0, y: 0, on: false };
       frame.addEventListener('touchstart', function(e){
