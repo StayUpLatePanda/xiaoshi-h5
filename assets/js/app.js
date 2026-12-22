@@ -474,16 +474,10 @@
       function openHere(){
         var grp = cfg.groups[st.cur];
         if (!grp) return;
-        /* 以当前真正显示的 slide 为准（自动轮播会让 st.img 变化，避免取错图） */
-        var on = box.querySelector('.slide.on img');
-        var file = '';
-        if (on){
-          var raw = on.getAttribute('src') || on.getAttribute('data-src') || '';
-          if (raw){ file = raw.split('/').pop().split('?')[0]; }
-        }
-        if (!file) file = (grp.imgs[st.img] || grp.imgs[0]).split('?')[0];
+        /* 以轮播真实状态（st.cur / st.img）为准：show() 里同步维护 .slide.on，
+           但图片 src 是异步 setImgSrc 的，未加载完时读 src 会拿到空值 */
+        var file = (grp.imgs[st.img] || grp.imgs[0]).split('?')[0];
         var cap = (grp.caps && grp.caps[st.img]) || grp.cap;
-        if (on && on.getAttribute('alt')) cap = on.getAttribute('alt');
         if (window.openZoom) window.openZoom(file, cap);
       }
       function swipeHere(dx, dy){
@@ -507,6 +501,7 @@
           return null;
         }
         function gDown(x, y){
+          if (Date.now() - (window.__sxLastGo || 0) < 1200) return;
           /* 进入新页时 page 尚未激活则取不到回调 */
           var f = pick(x, y); if (!f) return;
           gs.x = x; gs.y = y; gs.t = Date.now(); gs.on = true; gs.moved = false; gs.f = f;
@@ -542,6 +537,7 @@
         STAGE.addEventListener('click', function(e){
           if (Date.now() - lastZoneOpen < 600) return;
           if (Date.now() - lastSwipeAt < 600) return;   /* 刚发生滑动/翻页，补发的 click 不算点击 */
+          if (Date.now() - (window.__sxLastGo || 0) < 1200) return;   /* 刚切页（点章节/箭头）补发的 click，避免自动弹大图 */
           if (window.isZoomOpen && window.isZoomOpen()) return;
           var f = pick(e.clientX, e.clientY);
           if (!f) return;
@@ -891,6 +887,25 @@
     zoom.addEventListener('click', function(e){
       if (e.target === zoom || e.target === zclose || e.target.closest('.zoom-close')) closeZoom();
     });
+    /* 触屏兜底：不依赖浏览器补发 click（部分 Android/微信点击 #zoom 空白不产生 click，导致关不掉） */
+    zoom.addEventListener('touchstart', function(e){
+      if (!open) return;
+      var t = e.target;
+      if (t === zimg) return;                       // 点在图片上：留给缩放/双击/拖动逻辑
+      var tt = e.touches && e.touches[0];
+      if (!tt) return;
+      zoom.__tapStart = { x: tt.clientX, y: tt.clientY, t: Date.now() };
+    }, { passive: true });
+    zoom.addEventListener('touchend', function(e){
+      if (!open || !zoom.__tapStart) return;
+      var s = zoom.__tapStart; zoom.__tapStart = null;
+      var tt = e.changedTouches && e.changedTouches[0];
+      if (!tt) return;
+      if (Math.abs(tt.clientX - s.x) > 12 || Math.abs(tt.clientY - s.y) > 12) return;
+      if (Date.now() - s.t > 500) return;
+      var t = e.target;
+      if (t === zoom || (t.closest && t.closest('.zoom-close'))) closeZoom();
+    }, { passive: true });
     zimg.addEventListener('error', function(){
       if (!open) return;
       zcap.textContent = '（高清图加载中，请稍候或重试）';
@@ -1013,6 +1028,7 @@
   }
   function go(n){
     if (window.__plLock || n < 1 || n > 9 || n === cur) return;
+    window.__sxLastGo = Date.now();   /* 切页时间：600ms 内不响应点图短按/兜底 click，避免进页自动弹图 */
     loadPage(n);
     if (window.closePop) closePop();
     if (window.closeRoute) closeRoute();
