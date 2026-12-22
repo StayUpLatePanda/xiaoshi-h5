@@ -463,61 +463,76 @@
         if (hooks.onUserGroup) hooks.onUserGroup(g);
         userTakeover();
       });
-      /* 画框内：短按看大图，左右滑切图；两者都只在画框内生效，不影响上下翻页 */
-      var frame = page.querySelector('.frame'), ph = frame.querySelector('.ph');
-      var tap = { x: 0, y: 0, t: 0, on: false, id: null };
-      function ptOf(e){ return { x: e.clientX, y: e.clientY }; }
-      function tapDown(x, y){ tap.x = x; tap.y = y; tap.t = Date.now(); tap.on = true; }
-      function tapUp(x, y){
-        if (!tap.on) return; tap.on = false;
-        if (st.locked) return;
-        if (Math.abs(x - tap.x) > 12 || Math.abs(y - tap.y) > 12 || Date.now() - tap.t > 420) return;
+      /* 画框手势：短按看大图、左右滑切图。统一挂到 stage 用几何判定，
+         避免手指落在 .car 题注/按钮层上收不到 touchend（iQOO/微信常见） */
+      var frame = page.querySelector('.frame');
+      function inFrame(x, y){
+        if (!frame || !page.classList.contains('active')) return false;
+        var r = frame.getBoundingClientRect();
+        return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      }
+      function openHere(){
         var grp = cfg.groups[st.cur];
         if (!grp) return;
         var file = (grp.imgs[st.img] || grp.imgs[0]).split('?')[0];
         if (window.openZoom) window.openZoom(file, (grp.caps && grp.caps[st.img]) || grp.cap);
       }
-      /* 触屏统一走 touch 事件：PointerEvent 在微信/iQOO 等机型上遇长按选中、
-         滑动切图会被 pointercancel 吞掉且不补 pointerup，导致短按永远不触发 */
-      var hasTouch = !!('ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0);
-      ph.addEventListener('touchstart', function(e){
-        if (e.touches.length !== 1) { tap.on = false; return; }
-        tapDown(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: true });
-      ph.addEventListener('touchend', function(e){
-        if (e.changedTouches && e.changedTouches[0]) tapUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-      }, { passive: true });
-      ph.addEventListener('touchcancel', function(){ tap.on = false; }, { passive: true });
-      /* 桌面鼠标：无触摸能力时用 PointerEvent(或 mouse) 兜底，避免两种事件重复触发 */
-      if (!hasTouch){
-        if (window.PointerEvent){
-          ph.addEventListener('pointerdown', function(e){
-            if (e.pointerType !== 'mouse' || e.button !== 0) return;
-            tap.id = e.pointerId; tapDown(e.clientX, e.clientY);
-          }, { passive: true });
-          window.addEventListener('pointerup', function(e){
-            if (e.pointerId !== tap.id) return;
-            tap.id = null; tapUp(e.clientX, e.clientY);
-          }, { passive: true });
-          window.addEventListener('pointercancel', function(){ tap.on = false; tap.id = null; }, { passive: true });
-        } else {
-          ph.addEventListener('mousedown', function(e){ if (e.button === 0) tapDown(e.clientX, e.clientY); }, { passive: true });
-          window.addEventListener('mouseup', function(e){ tapUp(e.clientX, e.clientY); }, { passive: true });
-        }
-      }
-      var sw = { x: 0, y: 0, on: false };
-      frame.addEventListener('touchstart', function(e){
-        if (e.touches.length !== 1 || st.locked){ sw.on = false; return; }
-        sw.on = true; sw.x = e.touches[0].clientX; sw.y = e.touches[0].clientY;
-      }, { passive: true });
-      frame.addEventListener('touchend', function(e){
-        if (!sw.on) return; sw.on = false;
+      function swipeHere(dx, dy){
         if (st.locked) return;
-        var dx = e.changedTouches[0].clientX - sw.x, dy = e.changedTouches[0].clientY - sw.y;
         if (Math.abs(dx) < 36 || Math.abs(dx) <= Math.abs(dy) * 1.3) return;
         step(dx < 0 ? 1 : -1);
-      }, { passive: true });
-      frame.addEventListener('touchcancel', function(){ sw.on = false; }, { passive: true });
+      }
+      /* 每页把自己的画框回调登记到全局表，stage 的手势器按下时按激活页取用 */
+      (window.__sxFrameCbs || (window.__sxFrameCbs = {}))[key] = { inFrame: inFrame, open: openHere, swipe: swipeHere };
+      if (!window.__sxGestureBound){
+        window.__sxGestureBound = true;
+        var STAGE = $('stage');
+        var gs = { x: 0, y: 0, t: 0, on: false, moved: false, pid: null, f: null };
+        function pick(x, y){
+          var p = document.querySelector('.page.active');
+          if (!p) return null;
+          var c = (window.__sxFrameCbs || {})[p.id];
+          if (!c || !c.inFrame(x, y)) return null;
+          return c;
+        }
+        function gDown(x, y){
+          var f = pick(x, y); if (!f) return;
+          gs.x = x; gs.y = y; gs.t = Date.now(); gs.on = true; gs.moved = false; gs.f = f;
+        }
+        function gMove(x, y){
+          if (!gs.on) return;
+          if (Math.abs(x - gs.x) > 12 || Math.abs(y - gs.y) > 12) gs.moved = true;
+        }
+        function gUp(x, y){
+          if (!gs.on) return; gs.on = false; gs.pid = null;
+          var f = gs.f; gs.f = null;
+          if (!f) return;
+          if (gs.moved){ f.swipe(x - gs.x, y - gs.y); return; }
+          if (Date.now() - gs.t > 520) return;
+          if (f.inFrame(x, y)) f.open();
+        }
+        STAGE.addEventListener('touchstart', function(e){
+          if (e.touches.length !== 1) { gs.on = false; return; }
+          gDown(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        STAGE.addEventListener('touchmove', function(e){ if (e.touches.length === 1) gMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        STAGE.addEventListener('touchend', function(e){
+          if (e.changedTouches && e.changedTouches[0]) gUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }, { passive: true });
+        STAGE.addEventListener('touchcancel', function(){ gs.on = false; }, { passive: true });
+        /* 桌面：PointerEvent 或 mouse 兜底 */
+        if (window.PointerEvent){
+          STAGE.addEventListener('pointerdown', function(e){
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            gs.pid = e.pointerId; gDown(e.clientX, e.clientY);
+          }, { passive: true });
+          STAGE.addEventListener('pointermove', function(e){ if (e.pointerId === gs.pid) gMove(e.clientX, e.clientY); }, { passive: true });
+          STAGE.addEventListener('pointerup', function(e){ if (e.pointerId === gs.pid) gUp(e.clientX, e.clientY); }, { passive: true });
+        } else {
+          STAGE.addEventListener('mousedown', function(e){ if (e.button === 0) gDown(e.clientX, e.clientY); }, { passive: true });
+          STAGE.addEventListener('mouseup', function(e){ gUp(e.clientX, e.clientY); }, { passive: true });
+        }
+      }
 
       return { key: key, cfg: cfg, n: n, show: show, go: go, enter: enter, leave: leave, lock: lock,
         startLoop: startLoop, pause: pause, resume: resume, step: step, warm: warm,
@@ -1015,6 +1030,11 @@
   stage.addEventListener('touchcancel', function(){ g.active = false; }, { passive: true });
   function handleSwipe(dx, dy){
     if ((window.isZoomOpen && window.isZoomOpen()) || $('atlas').classList.contains('on') || (window.isRouteOpen && window.isRouteOpen())) return;
+    /* 画框内起手的滑动由画框手势器负责，这里不重复处理 */
+    if (window.__sxFrameCbs){
+      var ap = document.querySelector('.page.active');
+      if (ap && window.__sxFrameCbs[ap.id] && window.__sxFrameCbs[ap.id].inFrame(g.x, g.y)) return;
+    }
     var adx = Math.abs(dx), ady = Math.abs(dy);
     if (ady < 64 || adx > ady * 0.75) return;
     if (cur === 7 && !p7Ready) return;   // 尘埃擦净后才放行翻页
