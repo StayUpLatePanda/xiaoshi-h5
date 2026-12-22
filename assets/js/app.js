@@ -488,12 +488,13 @@
         window.__sxGestureBound = true;
         var STAGE = $('stage');
         var gs = { x: 0, y: 0, t: 0, on: false, moved: false, pid: null, f: null };
+        var lastZoneOpen = 0;
         function pick(x, y){
-          var p = document.querySelector('.page.active');
-          if (!p) return null;
-          var c = (window.__sxFrameCbs || {})[p.id];
-          if (!c || !c.inFrame(x, y)) return null;
-          return c;
+          var cbs = window.__sxFrameCbs || {};
+          for (var k in cbs){
+            if (cbs[k] && cbs[k].inFrame(x, y)) return cbs[k];
+          }
+          return null;
         }
         function gDown(x, y){
           var f = pick(x, y); if (!f) return;
@@ -507,9 +508,14 @@
           if (!gs.on) return; gs.on = false; gs.pid = null;
           var f = gs.f; gs.f = null;
           if (!f) return;
-          if (gs.moved){ f.swipe(x - gs.x, y - gs.y); return; }
-          if (Date.now() - gs.t > 520) return;
-          if (f.inFrame(x, y)) f.open();
+          var dx = x - gs.x, dy = y - gs.y;
+          if (Math.abs(dx) > 12 || Math.abs(dy) > 12 || Date.now() - gs.t > 700){
+            /* 超出短按容差：按滑动手势处理（左右滑切图） */
+            if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.3) f.swipe(dx, dy);
+            return;
+          }
+          f.open();
+          lastZoneOpen = Date.now();
         }
         STAGE.addEventListener('touchstart', function(e){
           if (e.touches.length !== 1) { gs.on = false; return; }
@@ -520,6 +526,16 @@
           if (e.changedTouches && e.changedTouches[0]) gUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
         }, { passive: true });
         STAGE.addEventListener('touchcancel', function(){ gs.on = false; }, { passive: true });
+        /* 部分微信/定制浏览器会吞掉 touchend：用 click 兜底；600ms 内 touch 已处理则不重复 */
+        STAGE.addEventListener('click', function(e){
+          if (Date.now() - lastZoneOpen < 600) return;
+          if (window.isZoomOpen && window.isZoomOpen()) return;
+          var f = pick(e.clientX, e.clientY);
+          if (!f) return;
+          if (e.target && e.target.closest && e.target.closest('.car-arrow,.car-dot,.tbar,.back')) return;
+          lastZoneOpen = Date.now();
+          f.open();
+        }, { passive: true });
         /* 桌面：PointerEvent 或 mouse 兜底 */
         if (window.PointerEvent){
           STAGE.addEventListener('pointerdown', function(e){
