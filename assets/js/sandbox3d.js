@@ -1045,7 +1045,7 @@
         renderTimeline(); return;
       }
       var nxt = EVENTS[state.cur + 1];
-      /* 静默浏览：每幕约 5 秒（略放慢，否则用户来不及看清地图），并用底部「下一事件」按钮随时手动推进 */
+      /* 静默浏览：默认年速下每幕约 3 秒，并用「下一事件」按钮随时手动推进 */
       var dwell0 = (state.silent ? 3.0 : 4.5) * 2.5 / (state.speed || 2.5);
       var dur = clamp(dwell0, 0.8, 16);
       state.silentT = (state.silentT || 0) + dt;
@@ -1292,7 +1292,8 @@
       state.t = EVENTS[state.cur].y;
       updateHUDTime();
     }
-    if (pauseAtEvents){ showCard(true); setPlaying(false); }
+    /* 开始巡礼：展示事件卡并自动连播（设置里勾了「事件自动暂停」则停在首幕）；静默浏览：不显示事件卡，自动连播 */
+    if (pauseAtEvents){ showCard(true); setPlaying(!opts.autoPause); }
     else { showCard(false); setPlaying(true); }
   }
   function reopenIntro(){
@@ -1319,6 +1320,9 @@
       buildList(); buildTicks(); bindUI();
       updateHUD(); updateCard(EVENTS[0]); updateListSel(); drawChart(); renderTimeline();
       $('sbHudDate').textContent = '1890年';
+    } else if (state.started){
+      /* 再次进入：按当前浏览方式恢复事件卡（退出时卡片状态已被清掉） */
+      showCard(!state.silent);
     }
     if (!state.inited){
       state.inited = true;
@@ -1333,6 +1337,8 @@
           state.fallback = true;
           $('sbFallback').classList.add('on');
           $('sbLoading').classList.remove('on');
+          $('sbIntro').classList.add('hide');
+          closeDrawers();
           setIntroBusy(false);
           return;
         }
@@ -1352,6 +1358,8 @@
     state.open = false;
     setPlaying(false);
     closeDrawers();
+    $('sbCard').classList.remove('show');
+    state.cardOpen = false;
     var ch = $('sbChapter'); if (ch) ch.classList.remove('on');
     $('atlas').classList.remove('on');
     $('atlas').setAttribute('aria-hidden', 'true');
