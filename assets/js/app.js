@@ -97,7 +97,7 @@
   });
 
   /* ---------- 时间轴组件 ---------- */
-  var POS = { 4: [9, 36.3, 63.7, 91], 5: [8, 29, 50, 71, 92], 6: [6, 23.6, 41.2, 58.8, 76.4, 94], 7: [6, 20.8, 35.7, 50.5, 65.3, 80.2, 95] };
+  var POS = { 3: [18, 50, 82], 4: [9, 36.3, 63.7, 91], 5: [8, 29, 50, 71, 92], 6: [6, 23.6, 41.2, 58.8, 76.4, 94], 7: [6, 20.8, 35.7, 50.5, 65.3, 80.2, 95] };
   function createTimeline(id, key, opts){
     opts = opts || {};
     var data = D.TIMELINES[key];
@@ -193,7 +193,7 @@
   }
 
   var TL = {};
-  /* onStep：进场首轮自动随轴换图；onSelect：用户点年份 → 切组 + 暂停自动 8s；onDone：首轮结束 → 进入循环 */
+  /* onStep：进场首轮自动随轴换图；onSelect：用户点年份 → 切组并由用户接管；onDone：首轮结束 → 进入循环 */
   TL.p3 = createTimeline('tlP3', 'p3', {
     hintEl: 'hintP3', step: 1600,
     onStep: function(i){
@@ -270,14 +270,6 @@
   var CAR = {};
   (function(){
     var BASE = 'assets/img/slides/';
-    var p5ph = document.querySelector('#p5 .frame .ph');
-    function setHL(g, i){
-      var grp = D.PHOTOS.p5.groups[g];
-      var arr = (grp.hl && grp.hl[i]) ? grp.hl[i] : [];
-      p5ph.classList.toggle('hl-close', g === 2 && i === 1);
-      $('hlMedal').classList.toggle('on', arr.indexOf('medal') >= 0);
-      $('hlTm').classList.toggle('on', arr.indexOf('tm') >= 0);
-    }
     function build(key, hooks){
       hooks = hooks || {};
       var cfg = D.PHOTOS[key];
@@ -291,21 +283,26 @@
           var wrap = document.createElement('div');
           wrap.className = 'slide';
           var img = document.createElement('img');
-          img.alt = ''; img.decoding = 'async'; img.draggable = false;
+          img.alt = grp.cap || '';
+          img.decoding = 'async'; img.draggable = false;
           var url = BASE + grp.imgs[i];
           img.setAttribute('data-src', url);   // 首屏不预载：进页由 show() 按当前组懒加载
+          if (grp.ops && grp.ops[i]) img.style.setProperty('--op', grp.ops[i]);   // 逐图构图焦点
           wrap.appendChild(img); box.appendChild(wrap);
           slides.push({ el: wrap, img: img, g: g, i: i });
         }
         dotHtml += '<button class="car-dot" type="button" role="tab" data-i="' + g + '" aria-label="' + grp.cap + '"></button>';
       }
+      /* 逐图专用不透明标注底板：仅对配置了 bands 的图片启用 */
+      var phBox = box.parentElement, bandEl = phBox.querySelector('.note-back');
+      if (!bandEl){ bandEl = document.createElement('i'); bandEl.className = 'note-back'; phBox.appendChild(bandEl); }
       var capEl = root.querySelector('.car-cap'), idxEl = root.querySelector('.car-idx');
       var dotsBox = root.querySelector('.car-dots'), badgeEl = root.querySelector('.car-badge');
       dotsBox.innerHTML = dotHtml;
       var dots = [].slice.call(dotsBox.children);
       if (cfg.badge){ badgeEl.textContent = cfg.badge; } else { badgeEl.style.display = 'none'; }
       var st = { cur: 0, img: 0, locked: !!cfg.locked, paused: false, loopOn: false, firstPass: false,
-        timer: null, subTimer: null, pauseTimer: null, _warmStop: null };
+        userTaken: false, timer: null, subTimer: null, pauseTimer: null, _warmStop: null };
       root.classList.toggle('locked', st.locked);
 
       function isActive(){ return page.classList.contains('active'); }
@@ -346,7 +343,7 @@
           });
         })();
       }
-      function show(g, i, fromUser){
+        function show(g, i, fromUser){
         g = ((g % n) + n) % n;
         var grp = cfg.groups[g];
         if (i == null || i >= grp.imgs.length) i = 0;
@@ -357,7 +354,10 @@
         for (var k = 0; k < slides.length; k++){
           slides[k].el.classList.toggle('on', slides[k].g === g && slides[k].i === i);
         }
-        capEl.textContent = (grp.caps && grp.caps[i]) || grp.cap;
+        capEl.textContent = grp.cap;
+        var bd = (grp.bands && grp.bands[i]) || 0;
+        if (bd > 0){ bandEl.style.height = bd + 'px'; bandEl.classList.add('on'); }
+        else { bandEl.classList.remove('on'); }
         idxEl.textContent = (grp.imgs.length > 1 ? '图 ' + (i + 1) + '/' + grp.imgs.length + '　' : '') + (g + 1) + ' / ' + n;
         for (var d = 0; d < dots.length; d++){
           dots[d].classList.toggle('on', d === g);
@@ -367,22 +367,22 @@
       }
       function scheduleSub(g){
         if (st.subTimer){ clearTimeout(st.subTimer); st.subTimer = null; }
-        if (reduceMotion) return;
+        if (reduceMotion || st.userTaken) return;
         var grp = cfg.groups[g];
         if (grp.imgs.length > 1 && st.img === 0 && cfg.sub){
           st.subTimer = setTimeout(function(){
             st.subTimer = null;
-            if (!isActive() || st.paused || st.locked || st.firstPass) return;
+            if (!isActive() || st.paused || st.locked || st.firstPass || st.userTaken) return;
             show(st.cur, 1, false);
           }, cfg.sub);
         }
       }
       function scheduleLoop(){
         if (st.timer){ clearTimeout(st.timer); st.timer = null; }
-        if (reduceMotion || st.paused || st.locked || st.firstPass || !st.loopOn || !isActive()) return;
+        if (reduceMotion || st.paused || st.locked || st.firstPass || st.userTaken || !st.loopOn || !isActive()) return;
         st.timer = setTimeout(function(){
           st.timer = null;
-          if (!isActive() || st.paused || st.locked || st.firstPass || !st.loopOn) return;
+          if (!isActive() || st.paused || st.locked || st.firstPass || st.userTaken || !st.loopOn) return;
           var g = (st.cur + 1) % n;
           show(g, 0, false);
           scheduleSub(g);
@@ -390,28 +390,23 @@
         }, cfg.loop || 3200);
       }
       function userTakeover(){
-        /* 用户接管：立即切组并暂停自动计时 8s，之后从当前组恢复 */
+        /* 用户接管：本章后续完全由用户手动控制，不再自动恢复 */
+        st.userTaken = true;
         clearLoop(); clearPauseTimer();
-        if (cfg.mode === 'auto' || cfg.mode === 'products') st.loopOn = true;
-        if (reduceMotion || !st.loopOn) return;
-        st.pauseTimer = setTimeout(function(){
-          st.pauseTimer = null;
-          if (!isActive() || st.paused || st.locked || !st.loopOn) return;
-          scheduleSub(st.cur);
-          scheduleLoop();
-        }, 8000);
+        st.loopOn = false; st.firstPass = false;
       }
       function go(g, opts){
         opts = opts || {};
-        st.firstPass = false;
+        if (opts.user) st.userTaken = true; else st.firstPass = false;
         clearLoop();
         show(g, 0, !!opts.user);
         if (opts.user) userTakeover();
-        else { scheduleSub(st.cur); scheduleLoop(); }
+        else if (!st.userTaken){ scheduleSub(st.cur); scheduleLoop(); }
       }
       function enter(){
         clearLoop(); clearPauseTimer();
         st.paused = false; st.loopOn = false; st.firstPass = !reduceMotion && cfg.mode === 'auto';
+        st.userTaken = false;
         st.locked = !!cfg.locked;
         root.classList.toggle('locked', st.locked);
         show(0, 0, false);
@@ -419,7 +414,7 @@
       function leave(){
         clearLoop(); clearPauseTimer();
         if (st._warmStop) st._warmStop();
-        st.paused = false; st.loopOn = false; st.firstPass = false;
+        st.paused = false; st.loopOn = false; st.firstPass = false; st.userTaken = false;
         show(0, 0, false);
       }
       function lock(b){
@@ -430,7 +425,7 @@
       function startLoop(){
         st.firstPass = false;
         st.loopOn = true;
-        if (st.locked || st.paused || reduceMotion) return;
+        if (st.locked || st.paused || reduceMotion || st.userTaken) return;
         scheduleSub(st.cur);
         scheduleLoop();
       }
@@ -438,7 +433,7 @@
       function resume(){
         if (!st.paused) return;
         st.paused = false;
-        if (!isActive() || st.locked || reduceMotion || !st.loopOn) return;
+        if (!isActive() || st.locked || reduceMotion || !st.loopOn || st.userTaken) return;
         scheduleSub(st.cur);
         scheduleLoop();
       }
@@ -449,8 +444,8 @@
         clearLoop();
         var g = (st.cur + dir + n) % n;
         show(g, 0, true);
-        if (hooks.onUserGroup) hooks.onUserGroup(g);
         userTakeover();
+        if (hooks.onUserGroup) hooks.onUserGroup(g);
       }
       root.querySelector('.car-prev').addEventListener('click', function(){ step(-1); });
       root.querySelector('.car-next').addEventListener('click', function(){ step(1); });
@@ -460,8 +455,8 @@
         clearPauseTimer(); st.firstPass = false; clearLoop();
         var g = +b.getAttribute('data-i');
         show(g, 0, true);
-        if (hooks.onUserGroup) hooks.onUserGroup(g);
         userTakeover();
+        if (hooks.onUserGroup) hooks.onUserGroup(g);
       });
       /* 画框手势：短按看大图、左右滑切图。统一挂到 stage 用几何判定，
          避免手指落在 .car 题注/按钮层上收不到 touchend（iQOO/微信常见） */
@@ -472,6 +467,8 @@
         return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
       }
       function openHere(lock){
+        /* 擦拭素材完全揭示前不允许任何输入方式打开大图 */
+        if (key === 'p7' && (!p7Ready || st.locked)) return;
         /* lock 为按下瞬间记录的图（{file, cap}），避免抬起前轮播切走导致开错图 */
         if (lock && lock.file){
           if (window.openZoom) window.openZoom(lock.file, lock.cap || '');
@@ -509,7 +506,21 @@
           }
           return null;
         }
-        function gDown(x, y){
+        function isControlTarget(t){
+          if (!t) return false;
+          if (t.closest){
+            if (t.closest('.car-arrow,.car-dot,.car-cap,.car-idx,.car-badge,.tbar,.back')) return true;
+          }
+          var el = t.nodeType === 1 ? t : t.parentElement;
+          while (el && el !== STAGE){
+            if (el.classList && (el.classList.contains('car-arrow') || el.classList.contains('car-dot') ||
+                el.classList.contains('car-cap') || el.classList.contains('car-idx') || el.classList.contains('car-badge'))) return true;
+            el = el.parentElement;
+          }
+          return false;
+        }
+        function gDown(x, y, target){
+          if (isControlTarget(target)) return;
           if (Date.now() - (window.__sxLastGo || 0) < 1200) return;
           /* 进入新页时 page 尚未激活则取不到回调 */
           var f = pick(x, y); if (!f) return;
@@ -538,7 +549,7 @@
         }
         STAGE.addEventListener('touchstart', function(e){
           if (e.touches.length !== 1) { gs.on = false; return; }
-          gDown(e.touches[0].clientX, e.touches[0].clientY);
+          gDown(e.touches[0].clientX, e.touches[0].clientY, e.target);
         }, { passive: true });
         STAGE.addEventListener('touchmove', function(e){ if (e.touches.length === 1) gMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
         STAGE.addEventListener('touchend', function(e){
@@ -553,7 +564,7 @@
           if (window.isZoomOpen && window.isZoomOpen()) return;
           var f = pick(e.clientX, e.clientY);
           if (!f) return;
-          if (e.target && e.target.closest && e.target.closest('.car-arrow,.car-dot,.tbar,.back')) return;
+          if (isControlTarget(e.target)) return;
           lastZoneOpen = Date.now();
           f.open();
         }, { passive: true });
@@ -561,12 +572,12 @@
         if (window.PointerEvent){
           STAGE.addEventListener('pointerdown', function(e){
             if (e.pointerType !== 'mouse' || e.button !== 0) return;
-            gs.pid = e.pointerId; gDown(e.clientX, e.clientY);
+            gs.pid = e.pointerId; gDown(e.clientX, e.clientY, e.target);
           }, { passive: true });
           STAGE.addEventListener('pointermove', function(e){ if (e.pointerId === gs.pid) gMove(e.clientX, e.clientY); }, { passive: true });
           STAGE.addEventListener('pointerup', function(e){ if (e.pointerId === gs.pid) gUp(e.clientX, e.clientY); }, { passive: true });
         } else {
-          STAGE.addEventListener('mousedown', function(e){ if (e.button === 0) gDown(e.clientX, e.clientY); }, { passive: true });
+          STAGE.addEventListener('mousedown', function(e){ if (e.button === 0) gDown(e.clientX, e.clientY, e.target); }, { passive: true });
           STAGE.addEventListener('mouseup', function(e){ gUp(e.clientX, e.clientY); }, { passive: true });
         }
       }
@@ -582,7 +593,6 @@
       onUserGroup: function(g){ TL.p4.sync(g); TL.p4.setHint(D.TIMELINES.p4.nodes[g].d); }
     });
     CAR.p5 = build('p5', {
-      onShow: setHL,
       onUserGroup: function(g){ TL.p5.sync(g); TL.p5.setHint(D.TIMELINES.p5.nodes[g].d); }
     });
     CAR.p6 = build('p6', {
@@ -879,7 +889,7 @@
       open = true;
       openedAt = Date.now();
       var name = file.replace(/\?.*$/, '').split('/').pop();
-      zimg.src = 'assets/img/slides/orig/' + name;
+      zimg.src = 'assets/img/slides/orig/' + name + '?v=20261225e';
       zimg.alt = cap || '';
       zcap.textContent = cap || '';
       zcap.style.display = cap ? '' : 'none';

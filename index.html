@@ -11,7 +11,7 @@
 <meta name="description" content="以侯德榜为主线的南京科技职业学院校史 H5：序厅寻根、寒门立志、归国破壁、酸碱并进、弦歌不辍、追求卓越。">
 <link rel="icon" href="data:,">
 <link rel="preload" as="image" href="assets/img/cover.jpg?v=20261221cover2x" fetchpriority="high">
-<link rel="stylesheet" href="assets/css/main.css?v=20261222c">
+<link rel="stylesheet" href="assets/css/main.css?v=20261224e">
 <link rel="stylesheet" href="assets/css/sandbox.css?v=20261222b">
 <style>
 /* 开屏加载期间隐藏 #stage；加载层淡出（.off）时移除 boot 类，#stage 与封面入场动画随之显示 */
@@ -25,7 +25,7 @@ html.boot #stage{visibility:hidden}
     <i class="pl-card" style="--r:-12deg;--x:-150px;--y:10px"><img src="assets/img/slides/p3g0a.webp" alt=""></i>
     <i class="pl-card" style="--r:12deg;--x:150px;--y:10px"><img src="assets/img/slides/p4g1a.webp" alt=""></i>
     <i class="pl-card" style="--r:-6deg;--x:-62px;--y:-26px"><img src="assets/img/slides/p5g1a.webp" alt=""></i>
-    <i class="pl-card" style="--r:6deg;--x:62px;--y:-26px"><img src="assets/img/slides/p7g0a.webp" alt=""></i>
+    <i class="pl-card" style="--r:6deg;--x:62px;--y:-26px"><img src="assets/img/slides/p7g1a.webp" alt=""></i>
     <i class="pl-card" style="--r:0deg;--x:0;--y:0"><img src="assets/img/slides/p8g0a.webp" alt=""></i>
   </div>
   <div class="pl-cap">
@@ -77,12 +77,12 @@ html.boot #stage{visibility:hidden}
       <div class="tbar-title">校史脉络</div>
       <div class="tbar-sub">校史里的强国印记 · 六站走过九十二年</div>
     </header>
-    <img class="el node" data-src="assets/ui/node_1.webp" style="left:125px;top:238px;width:500px" onclick="go(3)" alt="序厅寻根" decoding="async">
-    <img class="el node" data-src="assets/ui/node_2.webp" style="left:125px;top:388px;width:500px" onclick="go(4)" alt="寒门立志" decoding="async">
-    <img class="el node" data-src="assets/ui/node_3.webp" style="left:125px;top:538px;width:500px" onclick="go(5)" alt="归国破壁" decoding="async">
-    <img class="el node" data-src="assets/ui/node_4.webp" style="left:125px;top:688px;width:500px" onclick="go(6)" alt="酸碱并进" decoding="async">
-    <img class="el node" data-src="assets/ui/node_5.webp?v=20261218c" style="left:125px;top:838px;width:500px" onclick="go(7)" alt="弦歌不辍" decoding="async">
-    <img class="el node" data-src="assets/ui/node_6.webp?v=20261218c" style="left:125px;top:988px;width:500px" onclick="go(8)" alt="追求卓越" decoding="async">
+    <button class="node" type="button" style="top:238px" onclick="go(3)" aria-label="第一站 序厅寻根 1934—1943"><span class="node-no">01</span><span class="node-name">序厅寻根</span><span class="node-years">1934—1943</span></button>
+    <button class="node" type="button" style="top:388px" onclick="go(4)" aria-label="第二站 寒门立志 1890—1913"><span class="node-no">02</span><span class="node-name">寒门立志</span><span class="node-years">1890—1913</span></button>
+    <button class="node" type="button" style="top:538px" onclick="go(5)" aria-label="第三站 归国破壁 1913—1941"><span class="node-no">03</span><span class="node-name">归国破壁</span><span class="node-years">1913—1941</span></button>
+    <button class="node" type="button" style="top:688px" onclick="go(6)" aria-label="第四站 酸碱并进 1934"><span class="node-no">04</span><span class="node-name">酸碱并进</span><span class="node-years">1934</span></button>
+    <button class="node" type="button" style="top:838px" onclick="go(7)" aria-label="第五站 弦歌不辍 1958—2026"><span class="node-no">05</span><span class="node-name">弦歌不辍</span><span class="node-years">1958—2026</span></button>
+    <button class="node" type="button" style="top:988px" onclick="go(8)" aria-label="第六站 追求卓越 2026"><span class="node-no">06</span><span class="node-name">追求卓越</span><span class="node-years">2026</span></button>
     <div class="hintbar" style="top:1128px"><span class="hint">轻触站点进入 · 上下滑动切换</span></div>
     <button id="btnAtlas" type="button" onclick="openAtlas()">进入 3D 校史沙盘 ▸</button>
     <div id="atlasLoad" aria-live="polite"><span id="atlasLoadTxt">正在加载 3D 校史沙盘…</span><i class="atlas-bar"><b id="atlasLoadBar"></b></i><em id="atlasLoadPct">0%</em></div>
@@ -95,7 +95,7 @@ html.boot #stage{visibility:hidden}
     <header class="tbar">
       <div class="back" onclick="go(2)"><i>‹</i>返回</div>
       <div class="tbar-title">序厅寻根</div>
-      <div class="tbar-sub">1934 年 · 一所厂办校的起点</div>
+      <div class="tbar-sub">1934—1943 年 · 厂办教育的起点</div>
     </header>
     <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:-0.6deg">
       <div class="ph">
@@ -114,7 +114,7 @@ html.boot #stage{visibility:hidden}
     <div class="tl-hint" id="hintP3"><span>点按年份 · 查看节点说明</span></div>
     <img class="el btn" data-src="assets/ui/btn_expand.webp" style="left:201px;top:908px;width:348px" onclick="openPop('p3')" alt="展开史实">
     <img class="el btn" data-src="assets/ui/btn_route.webp" style="left:201px;top:1004px;width:348px" onclick="showRoute('p3')" alt="查看路线">
-    <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:245px;top:1188px;width:260px" onclick="go(4)" alt="下一节点">
+    <button class="btn-nav" type="button" style="left:245px;top:1188px;width:260px" onclick="go(4)" aria-label="下一节点">下一节点<span class="arr" aria-hidden="true">→</span></button>
     <div class="hintbar" id="navP3" style="top:1288px"><span class="hint">上下滑动切换节点</span></div>
   </section>
 
@@ -153,8 +153,8 @@ html.boot #stage{visibility:hidden}
     <img class="el btn" data-src="assets/ui/btn_expand.webp" style="left:201px;top:908px;width:348px" onclick="openPop('p4')" alt="展开史实">
     <img class="el btn" data-src="assets/ui/btn_route.webp" style="left:201px;top:1004px;width:348px" onclick="showRoute('p4')" alt="查看路线">
     <div id="lampTip">轻触酒精灯 · 查看挂车攻读注记</div>
-    <img class="el btn" data-src="assets/ui/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(3)" alt="上一节点">
-    <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(5)" alt="下一节点">
+    <button class="btn-nav" type="button" style="left:55px;top:1188px;width:260px" onclick="go(3)" aria-label="上一节点"><span class="arr" aria-hidden="true">←</span>上一节点</button>
+    <button class="btn-nav" type="button" style="left:435px;top:1188px;width:260px" onclick="go(5)" aria-label="下一节点">下一节点<span class="arr" aria-hidden="true">→</span></button>
     <div class="hintbar" id="navP4" style="top:1288px"><span class="hint">上下滑动切换节点</span></div>
   </section>
 
@@ -169,8 +169,6 @@ html.boot #stage{visibility:hidden}
     <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:0.6deg">
       <div class="ph">
         <div class="slides" id="slidesP5" aria-hidden="true"></div>
-        <i class="hl hl-medal" id="hlMedal"></i>
-        <i class="hl hl-tm" id="hlTm"></i>
       </div>
     </div>
     <div class="car" id="carP5" style="left:50px;top:156px;width:650px;height:560px">
@@ -185,8 +183,8 @@ html.boot #stage{visibility:hidden}
     <div class="tl-hint" id="hintP5"><span>点按年份 · 对应展品亮起</span></div>
     <img class="el btn" data-src="assets/ui/btn_expand.webp" style="left:201px;top:908px;width:348px" onclick="openPop('p5')" alt="展开史实">
     <img class="el btn" data-src="assets/ui/btn_route.webp" style="left:201px;top:1004px;width:348px" onclick="showRoute('p5')" alt="查看路线">
-    <img class="el btn" data-src="assets/ui/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(4)" alt="上一节点">
-    <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(6)" alt="下一节点">
+    <button class="btn-nav" type="button" style="left:55px;top:1188px;width:260px" onclick="go(4)" aria-label="上一节点"><span class="arr" aria-hidden="true">←</span>上一节点</button>
+    <button class="btn-nav" type="button" style="left:435px;top:1188px;width:260px" onclick="go(6)" aria-label="下一节点">下一节点<span class="arr" aria-hidden="true">→</span></button>
     <div class="hintbar" id="navP5" style="top:1288px"><span class="hint">上下滑动切换节点</span></div>
   </section>
 
@@ -216,8 +214,8 @@ html.boot #stage{visibility:hidden}
       <div class="prod-desc" id="prodDesc"></div>
     </div>
     <img class="el btn" data-src="assets/ui/btn_expand.webp" style="left:201px;top:900px;width:348px" onclick="openPop('p6')" alt="展开史实">
-    <img class="el btn" data-src="assets/ui/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(5)" alt="上一节点">
-    <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(7)" alt="下一节点">
+    <button class="btn-nav" type="button" style="left:55px;top:1188px;width:260px" onclick="go(5)" aria-label="上一节点"><span class="arr" aria-hidden="true">←</span>上一节点</button>
+    <button class="btn-nav" type="button" style="left:435px;top:1188px;width:260px" onclick="go(7)" aria-label="下一节点">下一节点<span class="arr" aria-hidden="true">→</span></button>
     <div class="hintbar" id="navP6" style="top:1288px"><span class="hint">上下滑动切换节点</span></div>
   </section>
 
@@ -227,7 +225,7 @@ html.boot #stage{visibility:hidden}
     <header class="tbar">
       <div class="back" onclick="go(2)"><i>‹</i>返回</div>
       <div class="tbar-title">弦歌不辍</div>
-      <div class="tbar-sub">1934—2026 年 · 校名沿革九十二载</div>
+      <div class="tbar-sub">1958—2026 年 · 校名与办学层次沿革</div>
     </header>
     <div class="frame" style="left:50px;top:156px;width:650px;height:560px;--rot:0.5deg">
       <div class="ph">
@@ -246,8 +244,8 @@ html.boot #stage{visibility:hidden}
     <div class="tl locked" id="tlP7"></div>
     <div class="tl-hint" id="hintP7"><span>拖动擦去岁月尘埃</span></div>
     <img class="el btn" data-src="assets/ui/btn_expand.webp" style="left:201px;top:908px;width:348px" onclick="openPop('p7')" alt="展开史实">
-    <img class="el btn" data-src="assets/ui/btn_prev.webp" style="left:55px;top:1188px;width:260px" onclick="go(6)" alt="上一节点">
-    <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:435px;top:1188px;width:260px" onclick="go(8)" alt="下一节点">
+    <button class="btn-nav" type="button" style="left:55px;top:1188px;width:260px" onclick="go(6)" aria-label="上一节点"><span class="arr" aria-hidden="true">←</span>上一节点</button>
+    <button class="btn-nav" type="button" style="left:435px;top:1188px;width:260px" onclick="go(8)" aria-label="下一节点">下一节点<span class="arr" aria-hidden="true">→</span></button>
     <div class="hintbar" id="navP7" style="top:1288px"><span class="hint">擦净尘埃后 · 上下滑动切换</span></div>
   </section>
 
@@ -279,8 +277,8 @@ html.boot #stage{visibility:hidden}
       <img data-src="assets/ui/deco_seal.png" alt="强国印记" decoding="async" draggable="false">
       <span class="sealTxt" id="sealTxt">轻触盖印</span>
     </button>
-    <img class="el btn" data-src="assets/ui/btn_prev.webp" style="left:55px;top:1196px;width:260px" onclick="go(7)" alt="上一节点">
-    <img class="el btn" data-src="assets/ui/btn_next.webp" style="left:435px;top:1196px;width:260px" onclick="go(9)" alt="进入尾声">
+    <button class="btn-nav" type="button" style="left:55px;top:1196px;width:260px" onclick="go(7)" aria-label="上一节点"><span class="arr" aria-hidden="true">←</span>上一节点</button>
+    <button class="btn-nav btn-act" type="button" style="left:435px;top:1196px;width:260px" onclick="go(9)" aria-label="进入尾声">进入尾声<span class="arr" aria-hidden="true">→</span></button>
     <div class="hintbar" id="navP8" style="top:1290px"><span class="hint">上下滑动切换 · 上滑进入尾声</span></div>
   </section>
 
@@ -301,7 +299,7 @@ html.boot #stage{visibility:hidden}
         <button class="endStat" type="button" data-target="8" data-final="连续 7 年"><b data-count="7" data-prefix="连续 " data-suffix=" 年">连续 7 年</b><span>综合考核第一等次</span></button>
       </div>
       <div class="tl end-tl locked" id="tlP9"></div>
-      <div class="endQuote">“我的一切发明都是属于祖国的。”</div>
+      <div class="endQuote">“我的一切发明都属于祖国。”</div>
       <div class="endBy">—— 侯德榜</div>
       <p class="endCredo">赓续化工血脉，传承科学家精神，<br>走好我们这一代人的奋进之路。</p>
       <img class="el endStart" data-src="assets/ui/btn_start.webp" onclick="go(1)" alt="开启校史之旅" decoding="async">
@@ -502,9 +500,9 @@ html.boot #stage{visibility:hidden}
   </div>
 </div>
 
-<script src="assets/js/school-data.js?v=20261222a"></script>
+<script src="assets/js/school-data.js?v=20261225e"></script>
 <script src="assets/js/route-detail.js?v=20261219a"></script>
-<script src="assets/js/app.js?v=20261222i"></script>
+<script src="assets/js/app.js?v=20261225b"></script>
 <!-- 3D 沙盘资源约 750KB，首次点击“进入 3D 校史沙盘”时才按需加载，缩短微信内首屏时间。
      加载期间显示文字 + 进度条，避免用户以为点了没反应 -->
 <script>
@@ -512,7 +510,7 @@ html.boot #stage{visibility:hidden}
   var loading = false, files = [
     { url: 'assets/vendor/three.min.js?v=20261219a', name: '渲染引擎' },
     { url: 'assets/js/china-geo.js?v=20261217a', name: '中国地形数据' },
-    { url: 'assets/js/sandbox3d.js?v=20261224a', name: '沙盘场景' }
+    { url: 'assets/js/sandbox3d.js?v=20261225a', name: '沙盘场景' }
   ];
   function report(done, total, label){
     if (window.__atlasProgress) window.__atlasProgress(done, total, label);
